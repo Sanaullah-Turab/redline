@@ -162,12 +162,20 @@
 }
 
 @media (max-width: 640px) {
-  .champ-tag {
-    padding: 0.12rem 0.3rem;
+  .podium-name {
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
-  .champ-tag__label {
-    display: none;
+  .champ-tag {
+    padding: 0.1rem 0.38rem;
+    font-size: 0.56rem;
+  }
+
+  .champ-plate {
+    min-width: 1.4rem;
+    height: 1rem;
+    font-size: 0.58rem;
   }
 
   .podium-trophy {

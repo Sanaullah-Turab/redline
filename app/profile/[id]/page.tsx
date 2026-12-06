@@ -43,7 +43,7 @@ export default async function Page({ params }: Props) {
             <div className="profile-avatar" aria-hidden="true">{profile.name.charAt(0).toUpperCase()}</div>
             <div className="min-w-0 flex-1">
               <p className="eyebrow">RANK {profile.rank} OF {profile.players} · JOINED {joined.toUpperCase()}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-3">
+              <div className="mt-2 flex items-center gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-2">
                 <h1 className="wrap-anywhere font-mono text-4xl font-black uppercase italic sm:text-5xl md:text-7xl">{profile.name}</h1>
                 {isChampion ? (
                   <ChampionTag season={championship.season} />
