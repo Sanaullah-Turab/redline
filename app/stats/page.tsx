@@ -3,7 +3,7 @@ import { StatsDashboard } from '@/components/stats/stats-dashboard'
 import type { WholeGridData } from '@/components/stats/whole-grid-view'
 import { getSchedule, isSprint, sessionStart } from '@/lib/f1'
 import { getSession } from '@/lib/session'
-import { getMyStats, getRoundTotals, getStandings, getUserWeekendPicks } from '@/lib/stats'
+import { getChampionship, getMyStats, getRoundTotals, getStandings, getTrajectory, getUserWeekendPicks } from '@/lib/stats'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Stats' }
@@ -12,10 +12,12 @@ export default async function Page() {
   const session = await getSession()
   const userId = session?.user?.id
 
-  const [standings, rounds, schedule, myStats, weekendPicks] = await Promise.all([
+  const [standings, rounds, schedule, trajectory, championship, myStats, weekendPicks] = await Promise.all([
     getStandings(),
     getRoundTotals(),
     getSchedule(),
+    getTrajectory(),
+    getChampionship(),
     userId ? getMyStats(userId) : Promise.resolve(null),
     userId ? getUserWeekendPicks(userId) : Promise.resolve([]),
   ])
@@ -55,10 +57,12 @@ export default async function Page() {
       <SiteHeader />
       <main>
         <StatsDashboard
-          signedIn={Boolean(userId)}
+          meId={userId ?? null}
           myStats={myStats}
           weekendPicks={weekendPicks}
           wholeGrid={wholeGrid}
+          trajectory={trajectory}
+          championship={championship}
         />
       </main>
     </>
