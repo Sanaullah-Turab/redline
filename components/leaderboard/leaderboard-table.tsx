@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Trophy } from 'lucide-react'
-import type { RankedStanding } from '@/lib/stats'
+import { ChampionTag, ReigningPlate } from '@/components/champion-badges'
+import type { ChampionshipStatus, RankedStanding } from '@/lib/stats'
 
 function formatGap(row: RankedStanding): string {
   if (row.isLeader) return '-'
@@ -8,7 +9,15 @@ function formatGap(row: RankedStanding): string {
   return `-${row.gap}`
 }
 
-export function LeaderboardTable({ rows, meId }: { rows: RankedStanding[]; meId?: string }) {
+export function LeaderboardTable({
+  rows,
+  meId,
+  championship,
+}: {
+  rows: RankedStanding[]
+  meId?: string
+  championship: ChampionshipStatus
+}) {
   if (!rows.length) {
     return (
       <div className="empty-grid">
@@ -19,6 +28,8 @@ export function LeaderboardTable({ rows, meId }: { rows: RankedStanding[]; meId?
   }
 
   const leaderPoints = rows[0].points
+  const championIds = new Set(championship.champions.map((c) => c.id))
+  const reigningIds = new Set(championship.reigning?.champions.map((c) => c.id) ?? [])
 
   return (
     <div className="leaderboard">
@@ -46,6 +57,11 @@ export function LeaderboardTable({ rows, meId }: { rows: RankedStanding[]; meId?
                 <span className="lb-player">
                   <span className="lb-name">
                     <b>{row.name}</b>
+                    {championIds.has(row.id) ? (
+                      <ChampionTag season={championship.season} />
+                    ) : (
+                      reigningIds.has(row.id) && championship.reigning && <ReigningPlate season={championship.reigning.season} />
+                    )}
                     {row.id === meId && (
                       <span className="pill lb-you-pill" data-tone="live">
                         YOU

@@ -14,7 +14,7 @@ export function ChampionTag({ season }: { season: number }) {
   return (
     <span className="champ-tag" title={`${season} champion`}>
       <Trophy aria-hidden="true" />
-      Champion
+      <span className="champ-tag__label">Champion</span>
     </span>
   )
 }
