@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { curveBumpX, curveMonotoneX, line } from 'd3-shape'
 import { ArrowDownRight, ArrowUpRight, Minus, TrendingUp, Trophy } from 'lucide-react'
-import { ReigningPlate } from '@/components/champion-badges'
+import { ChampionTag, ReigningPlate } from '@/components/champion-badges'
 import type { ChampionshipStatus, TrajectoryData, TrajectoryExtreme, TrajectorySeries } from '@/lib/stats'
 
 type Mode = 'points' | 'position'
@@ -196,7 +196,7 @@ export function ChampionshipTrajectory({
               }}
             >
               <defs>
-                <filter id={filterId} x="-20%" y="-50%" width="140%" height="200%">
+                <filter id={filterId} filterUnits="userSpaceOnUse" x={-24} y={-24} width={width + 48} height={height + 48}>
                   <feGaussianBlur stdDeviation="4" />
                 </filter>
               </defs>
@@ -270,7 +270,9 @@ export function ChampionshipTrajectory({
 
             {markers.map((marker) => {
               const top = geometry.y(active, marker.index)
-              const below = marker.tone === 'low' ? top < height - 60 : top < 44
+              const hasTrophyAtEnd = championship.complete && championIds.has(active.id) && marker.index === n - 1
+              const trophyBelow = hasTrophyAtEnd && top < 42
+              const below = hasTrophyAtEnd ? !trophyBelow : marker.tone === 'low' ? top < height - 60 : top < 44
               return (
                 <span
                   key={marker.kind}
@@ -287,16 +289,20 @@ export function ChampionshipTrajectory({
             {championship.complete &&
               series
                 .filter((s) => championIds.has(s.id))
-                .map((s) => (
-                  <span
-                    key={s.id}
-                    className="traj-trophy"
-                    style={{ left: geometry.x(n - 1), top: geometry.y(s, n - 1) }}
-                    title={`${championship.season} champion: ${s.name}`}
-                  >
-                    <Trophy aria-hidden="true" />
-                  </span>
-                ))}
+                .map((s) => {
+                  const top = geometry.y(s, n - 1)
+                  return (
+                    <span
+                      key={s.id}
+                      className="traj-trophy"
+                      data-below={top < 42}
+                      style={{ left: geometry.x(n - 1), top }}
+                      title={`${championship.season} champion: ${s.name}`}
+                    >
+                      <Trophy aria-hidden="true" />
+                    </span>
+                  )
+                })}
           </>
         )}
       </div>
@@ -305,6 +311,11 @@ export function ChampionshipTrajectory({
         <p className="traj-readout__title">
           <b>{scrub === null ? 'Latest' : `R${rounds[readIndex].round}`}</b>
           <span>{rounds[readIndex].raceName}</span>
+          {scrub !== null && (
+            <button type="button" className="traj-reset" onClick={() => setScrub(null)}>
+              Reset
+            </button>
+          )}
         </p>
         <ol>
           {readout.map((s) => {
@@ -328,7 +339,15 @@ export function ChampionshipTrajectory({
         </ol>
       </div>
 
-      <FocusSummary series={active} rounds={rounds} tone={tones.get(active.id) ?? ME_TONE} isMe={active.id === meId} />
+      <FocusSummary
+        series={active}
+        rounds={rounds}
+        tone={tones.get(active.id) ?? ME_TONE}
+        isMe={active.id === meId}
+        isChampion={championship.complete && championIds.has(active.id)}
+        reigningSeason={!championIds.has(active.id) && reigningIds.has(active.id) ? championship.reigning?.season ?? null : null}
+        season={championship.season}
+      />
 
       <ul className="traj-legend" aria-label="Participants">
         {series.map((s) => (
@@ -376,11 +395,17 @@ function FocusSummary({
   rounds,
   tone,
   isMe,
+  isChampion,
+  reigningSeason,
+  season,
 }: {
   series: TrajectorySeries
   rounds: TrajectoryData['rounds']
   tone: string
   isMe: boolean
+  isChampion: boolean
+  reigningSeason: number | null
+  season: number
 }) {
   const at = (e: TrajectoryExtreme) => `R${rounds[e.index].round} · ${rounds[e.index].raceName}`
   const scoredBest = series.bestRound && series.bestRound.value > 0 ? series.bestRound : null
@@ -416,6 +441,11 @@ function FocusSummary({
       <p className="traj-focus__title">
         <i className="traj-swatch" />
         <b>{series.name}</b>
+        {isChampion ? (
+          <ChampionTag season={season} />
+        ) : (
+          reigningSeason !== null && <ReigningPlate season={reigningSeason} />
+        )}
         {isMe && <span className="pill" data-tone="live">YOU</span>}
         <span>P{series.rank} · {pts(series.points)}</span>
       </p>

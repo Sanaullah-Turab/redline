@@ -1,12 +1,13 @@
 import { notFound } from 'next/navigation'
 import { History } from 'lucide-react'
 import { BarChart } from '@/components/bar-chart'
+import { ChampionTag, ReigningPlate } from '@/components/champion-badges'
 import { WeekendPicksExplorer } from '@/components/picks/weekend-picks-explorer'
 import { SiteHeader } from '@/components/site-header'
 import { StatCard } from '@/components/stat-card'
 import { sessionLabel, type SessionType } from '@/lib/f1'
 import { getSession } from '@/lib/session'
-import { getProfile, getUserWeekendPicks, MAX_POINTS_PER_SESSION } from '@/lib/stats'
+import { getChampionship, getProfile, getUserWeekendPicks, MAX_POINTS_PER_SESSION } from '@/lib/stats'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,13 +22,16 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const [{ id }, session] = await Promise.all([params, getSession()])
   const isOwner = session?.user?.id === id
-  const [profile, weekendPicks] = await Promise.all([
+  const [profile, weekendPicks, championship] = await Promise.all([
     getProfile(id, { scoredOnly: !isOwner }),
     getUserWeekendPicks(id, { scoredOnly: !isOwner }),
+    getChampionship(),
   ])
   if (!profile) notFound()
 
   const joined = profile.joined.toLocaleDateString('en', { month: 'short', year: 'numeric' })
+  const isChampion = championship.complete && championship.champions.some((c) => c.id === id)
+  const isReigning = !isChampion && Boolean(championship.reigning?.champions.some((c) => c.id === id))
 
   return (
     <>
@@ -39,7 +43,14 @@ export default async function Page({ params }: Props) {
             <div className="profile-avatar" aria-hidden="true">{profile.name.charAt(0).toUpperCase()}</div>
             <div className="min-w-0 flex-1">
               <p className="eyebrow">RANK {profile.rank} OF {profile.players} · JOINED {joined.toUpperCase()}</p>
-              <h1 className="mt-2 wrap-anywhere font-mono text-4xl font-black uppercase italic sm:text-5xl md:text-7xl">{profile.name}</h1>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <h1 className="wrap-anywhere font-mono text-4xl font-black uppercase italic sm:text-5xl md:text-7xl">{profile.name}</h1>
+                {isChampion ? (
+                  <ChampionTag season={championship.season} />
+                ) : (
+                  isReigning && championship.reigning && <ReigningPlate season={championship.reigning.season} />
+                )}
+              </div>
             </div>
           </div>
         </section>
