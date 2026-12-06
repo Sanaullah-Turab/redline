@@ -1,7 +1,10 @@
 import Link from 'next/link'
 import { BarChart3 } from 'lucide-react'
 import { BarChart } from '@/components/bar-chart'
+import { ChampionBanner } from '@/components/champion-badges'
 import { StatCard } from '@/components/stat-card'
+import type { ChampionshipStatus, TrajectoryData } from '@/lib/stats'
+import { ChampionshipTrajectory } from './championship-trajectory'
 
 export type WholeGridData = {
   players: number
@@ -16,15 +19,28 @@ export type WholeGridData = {
   bestSingle: { id: string; name: string; best: number }[]
 }
 
-export function WholeGridView({ data }: { data: WholeGridData }) {
+export function WholeGridView({
+  data,
+  trajectory,
+  championship,
+  meId,
+}: {
+  data: WholeGridData
+  trajectory: TrajectoryData
+  championship: ChampionshipStatus
+  meId: string | null
+}) {
   return (
     <div className="flex flex-col gap-10">
+      <ChampionBanner status={championship} />
       <div className="stat-grid">
         <StatCard index={0} label="Players" value={data.players} />
         <StatCard index={1} label="Rounds done" value={data.completedRounds} hint={`of ${data.totalRounds || '-'} · ${data.sprintRounds} sprint`} />
         <StatCard index={2} label="Predictions" value={data.entries} hint={`${data.scored} scored`} />
         <StatCard index={3} label="Avg score" value={data.average} hint="points per scored session" />
       </div>
+
+      <ChampionshipTrajectory data={trajectory} meId={meId} championship={championship} />
 
       <div className="panel">
         <div className="panel-heading"><h2>Points scored per round</h2></div>

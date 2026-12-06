@@ -1,14 +1,15 @@
+import { ChampionBanner } from '@/components/champion-badges'
 import { LeaderboardTable } from '@/components/leaderboard/leaderboard-table'
 import { Podium } from '@/components/leaderboard/podium'
 import { SiteHeader } from '@/components/site-header'
 import { getSession } from '@/lib/session'
-import { getStandings, rankStandings } from '@/lib/stats'
+import { getChampionship, getStandings, rankStandings } from '@/lib/stats'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Leaderboard' }
 
 export default async function Page() {
-  const [standings, session] = await Promise.all([getStandings(), getSession()])
+  const [standings, session, championship] = await Promise.all([getStandings(), getSession(), getChampionship()])
   const rows = rankStandings(standings)
 
   return (
@@ -24,8 +25,11 @@ export default async function Page() {
           </div>
         </section>
         <section className="mx-auto max-w-5xl px-4 py-10 lg:px-8">
-          <Podium rows={rows} />
-          <LeaderboardTable rows={rows} meId={session?.user.id} />
+          <div className="mb-6 empty:hidden">
+            <ChampionBanner status={championship} />
+          </div>
+          <Podium rows={rows} championship={championship} />
+          <LeaderboardTable rows={rows} meId={session?.user.id} championship={championship} />
         </section>
       </main>
     </>

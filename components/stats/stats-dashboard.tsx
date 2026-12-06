@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowRight, BarChart3, LockKeyhole } from 'lucide-react'
 import { WeekendPicksExplorer } from '@/components/picks/weekend-picks-explorer'
-import type { MyStatsData, WeekendPicksGroup } from '@/lib/stats'
+import type { ChampionshipStatus, MyStatsData, TrajectoryData, WeekendPicksGroup } from '@/lib/stats'
+import { ChampionshipTrajectory } from './championship-trajectory'
 import { DriverHitLists } from './driver-hit-lists'
 import { HeadToHeadPanel } from './head-to-head-panel'
 import { MyStatsTiles } from './my-stats-tiles'
@@ -17,16 +18,21 @@ type StatsMode = 'me' | 'grid'
 const STORAGE_KEY = 'redline:stats-view'
 
 export function StatsDashboard({
-  signedIn,
+  meId,
   myStats,
   weekendPicks,
   wholeGrid,
+  trajectory,
+  championship,
 }: {
-  signedIn: boolean
+  meId: string | null
   myStats: MyStatsData | null
   weekendPicks: WeekendPicksGroup[]
   wholeGrid: WholeGridData
+  trajectory: TrajectoryData
+  championship: ChampionshipStatus
 }) {
+  const signedIn = Boolean(meId)
   const [mode, setMode] = useState<StatsMode>('me')
   const [focusedRound, setFocusedRound] = useState<number | null>(null)
 
@@ -104,7 +110,7 @@ export function StatsDashboard({
 
       <section className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-10 lg:px-8">
         {mode === 'grid' ? (
-          <WholeGridView data={wholeGrid} />
+          <WholeGridView data={wholeGrid} trajectory={trajectory} championship={championship} meId={meId} />
         ) : !signedIn ? (
           <div className="empty-grid">
             <LockKeyhole />
@@ -133,6 +139,7 @@ export function StatsDashboard({
         ) : (
           <div className="flex flex-col gap-10">
             <MyStatsTiles stats={myStats} />
+            <ChampionshipTrajectory data={trajectory} meId={meId} championship={championship} />
             <PointsPerRoundChart rounds={myStats.pointsPerRound} seasonGridAvg={myStats.seasonGridAvg} />
             <div className="grid gap-4 lg:grid-cols-2">
               <PositionAccuracyChart positions={myStats.positionAccuracy} />

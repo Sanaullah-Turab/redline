@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Trophy } from 'lucide-react'
-import type { RankedStanding } from '@/lib/stats'
+import { ChampionTag, ReigningPlate } from '@/components/champion-badges'
+import type { ChampionshipStatus, RankedStanding } from '@/lib/stats'
 
 function formatGap(row: RankedStanding): string {
   if (row.isLeader) return '-'
@@ -8,7 +9,15 @@ function formatGap(row: RankedStanding): string {
   return `-${row.gap}`
 }
 
-export function LeaderboardTable({ rows, meId }: { rows: RankedStanding[]; meId?: string }) {
+export function LeaderboardTable({
+  rows,
+  meId,
+  championship,
+}: {
+  rows: RankedStanding[]
+  meId?: string
+  championship: ChampionshipStatus
+}) {
   if (!rows.length) {
     return (
       <div className="empty-grid">
@@ -19,6 +28,8 @@ export function LeaderboardTable({ rows, meId }: { rows: RankedStanding[]; meId?
   }
 
   const leaderPoints = rows[0].points
+  const championIds = new Set(championship.champions.map((c) => c.id))
+  const reigningIds = new Set(championship.reigning?.champions.map((c) => c.id) ?? [])
 
   return (
     <div className="leaderboard">
@@ -32,13 +43,17 @@ export function LeaderboardTable({ rows, meId }: { rows: RankedStanding[]; meId?
       <ol>
         {rows.map((row, index) => {
           const share = leaderPoints > 0 ? Math.round((row.points / leaderPoints) * 100) : 0
+          const isChampion = championIds.has(row.id)
+          const isReigning = !isChampion && reigningIds.has(row.id) && Boolean(championship.reigning)
+          const isMe = row.id === meId
+          const hasTags = isChampion || isReigning || isMe
           return (
             <li key={row.id}>
               <Link
                 href={`/profile/${row.id}`}
                 className="lb-grid lb-row rise"
                 data-leader={row.isLeader}
-                data-me={row.id === meId}
+                data-me={isMe}
                 data-rank={row.rank}
                 style={{ '--i': Math.min(index, 12), '--share': `${share}%` } as React.CSSProperties}
               >
@@ -46,9 +61,18 @@ export function LeaderboardTable({ rows, meId }: { rows: RankedStanding[]; meId?
                 <span className="lb-player">
                   <span className="lb-name">
                     <b>{row.name}</b>
-                    {row.id === meId && (
-                      <span className="pill lb-you-pill" data-tone="live">
-                        YOU
+                    {hasTags && (
+                      <span className="lb-tags">
+                        {isChampion ? (
+                          <ChampionTag season={championship.season} />
+                        ) : (
+                          isReigning && championship.reigning && <ReigningPlate season={championship.reigning.season} />
+                        )}
+                        {isMe && (
+                          <span className="pill lb-you-pill" data-tone="live">
+                            YOU
+                          </span>
+                        )}
                       </span>
                     )}
                   </span>
