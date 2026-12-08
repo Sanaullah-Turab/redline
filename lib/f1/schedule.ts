@@ -1,4 +1,4 @@
-import { api, SEASON } from './client'
+import { api, BASE_SEASON } from './client'
 import { FALLBACK_SCHEDULE_2026 } from './fallback-schedule'
 import type { Race, SessionType } from './types'
 
@@ -33,12 +33,12 @@ const LIVE_TTL_MS = 30 * 60 * 1000
 const FALLBACK_TTL_MS = 5 * 60 * 1000
 
 function defaultSchedule(season: number): Race[] {
-  return scheduleCache.get(season)?.races ?? (season === SEASON ? FALLBACK_SCHEDULE_2026 : [])
+  return scheduleCache.get(season)?.races ?? (season === BASE_SEASON ? FALLBACK_SCHEDULE_2026 : [])
 }
 
 function mapJolpicaRace(raw: JolpicaRaceItem, season: number): Race {
   const round = Number(raw.round)
-  const fb = season === SEASON ? fallbackByRound.get(round) : undefined
+  const fb = season === BASE_SEASON ? fallbackByRound.get(round) : undefined
   return {
     round,
     name: raw.raceName || fb?.name || `Round ${round}`,
@@ -82,7 +82,7 @@ async function fetchScheduleInternal(season: number): Promise<Race[]> {
   return fallback
 }
 
-export async function getSchedule(season: number = SEASON): Promise<Race[]> {
+export async function getSchedule(season: number = BASE_SEASON): Promise<Race[]> {
   const cached = scheduleCache.get(season)
   if (cached && cached.expiresAt > Date.now()) {
     return cached.races
