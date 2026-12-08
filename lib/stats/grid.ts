@@ -1,9 +1,10 @@
 import { eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { predictions } from '@/lib/db/schema'
-import { SEASON } from '@/lib/f1'
+import { getActiveSeason } from '@/lib/f1'
 
 export async function getRoundTotals(): Promise<{ round: number; points: number; entries: number }[]> {
+  const season = await getActiveSeason()
   return db
     .select({
       round: predictions.round,
@@ -11,7 +12,7 @@ export async function getRoundTotals(): Promise<{ round: number; points: number;
       entries: sql<number>`count(*)::int`,
     })
     .from(predictions)
-    .where(eq(predictions.season, SEASON))
+    .where(eq(predictions.season, season))
     .groupBy(predictions.round)
     .orderBy(predictions.round)
 }
