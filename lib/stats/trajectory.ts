@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { and, eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { predictions } from '@/lib/db/schema'
-import { getSchedule, SEASON } from '@/lib/f1'
+import { getActiveSeason, getSchedule } from '@/lib/f1'
 import { getStandings } from './standings'
 
 export type TrajectoryRound = { round: number; raceName: string }
@@ -41,6 +41,7 @@ function extreme(values: { index: number; value: number }[], pick: (a: number, b
 }
 
 export const getTrajectory = cache(async (): Promise<TrajectoryData> => {
+  const season = await getActiveSeason()
   const [standings, schedule, rows] = await Promise.all([
     getStandings(),
     getSchedule(),
@@ -51,7 +52,7 @@ export const getTrajectory = cache(async (): Promise<TrajectoryData> => {
         points: sql<number>`coalesce(sum(${predictions.points}), 0)::int`,
       })
       .from(predictions)
-      .where(and(eq(predictions.season, SEASON), eq(predictions.scored, true)))
+      .where(and(eq(predictions.season, season), eq(predictions.scored, true)))
       .groupBy(predictions.userId, predictions.round),
   ])
 
