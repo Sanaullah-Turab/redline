@@ -50,7 +50,14 @@ export default async function Page() {
         </section>
         <section className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
           {races.length ? (
-            <RaceCalendar races={races} signedIn={!!session?.user} meId={session?.user?.id} />
+            <>
+              {nextRaceRound === null && (
+                <p className="mb-6 text-muted-foreground">
+                  The {season} season is complete. The {season + 1} calendar will appear here automatically once it is published.
+                </p>
+              )}
+              <RaceCalendar races={races} signedIn={!!session?.user} meId={session?.user?.id} />
+            </>
           ) : (
             <div className="empty-grid">
               <p>The official {season} schedule is not available yet.</p>
