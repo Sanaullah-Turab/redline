@@ -57,8 +57,8 @@ export function ChampionBanner({ status }: { status: ChampionshipStatus }) {
           {shared ? ' · title shared on equal points' : ' · season complete'}
         </small>
       </div>
-      <Link href="/trophy" className="button-secondary champion-banner__link">
-        Trophy <ArrowRight aria-hidden="true" />
+      <Link href="/titles" className="button-secondary champion-banner__link">
+        View titles <ArrowRight aria-hidden="true" />
       </Link>
     </section>
   )
