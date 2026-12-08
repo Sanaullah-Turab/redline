@@ -41,14 +41,16 @@ export function TrophyShowcase({
       <div className="trophy-stage">
         <div className="trophy-pedestal-card rise" style={{ '--i': 0 } as React.CSSProperties}>
           <div className="trophy-spotlights" aria-hidden="true">
-            <span className="trophy-spot-source trophy-spot-source--left" />
-            <span className="trophy-spot-source trophy-spot-source--center" />
-            <span className="trophy-spot-source trophy-spot-source--right" />
             <span className="trophy-spot-beam trophy-spot-beam--left" />
-            <span className="trophy-spot-beam trophy-spot-beam--center" />
             <span className="trophy-spot-beam trophy-spot-beam--right" />
+            <span className="trophy-spot-core" />
           </div>
-          <span className="trophy-floor-pool" aria-hidden="true" />
+          <div className="trophy-red-table" aria-hidden="true">
+            <div className="trophy-red-skirt" />
+            <div className="trophy-red-top" />
+            <span className="trophy-cast-shadow trophy-cast-shadow--left" />
+            <span className="trophy-cast-shadow trophy-cast-shadow--right" />
+          </div>
           <F1Trophy groups={groups} selectedSeason={activeGroup?.season ?? null} onSelectSeason={setSelectedSeason} />
           {groups.length > 0 && (
             <div className="trophy-year-pills" role="group" aria-label="Select championship year">
