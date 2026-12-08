@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { api, BASE_SEASON } from './client'
 import { FALLBACK_SCHEDULE_2026 } from './fallback-schedule'
 import type { Race, SessionType } from './types'
@@ -80,7 +81,12 @@ async function fetchScheduleInternal(season: number): Promise<Race[]> {
   return fallback
 }
 
-export async function getSchedule(season: number = BASE_SEASON): Promise<Race[]> {
+export async function getSchedule(season?: number): Promise<Race[]> {
+  const resolved = season ?? (await getActiveSeason())
+  return loadSchedule(resolved)
+}
+
+async function loadSchedule(season: number): Promise<Race[]> {
   const cached = scheduleCache.get(season)
   if (cached && cached.expiresAt > Date.now()) {
     return cached.races
@@ -170,3 +176,23 @@ export function formatRaceWeekend(dateStr: string, options: { includeYear?: bool
 
   return `${startDay} - ${endDay} ${endMonth}${yearSuffix}`
 }
+
+const ROLLOVER_GRACE_MS = 3 * 24 * 60 * 60 * 1000
+
+function seasonEnded(races: Race[], now: number): boolean {
+  const finalRace = Math.max(0, ...races.map((race) => sessionStart(race, 'race').getTime() || 0))
+  return finalRace > 0 && now >= finalRace + ROLLOVER_GRACE_MS
+}
+
+export const getActiveSeason = cache(async (): Promise<number> => {
+  const now = Date.now()
+  const currentYear = new Date(now).getUTCFullYear()
+  let season = BASE_SEASON
+  while (season <= currentYear) {
+    const races = await loadSchedule(season)
+    if (!races.length || !seasonEnded(races, now)) break
+    if (!(await loadSchedule(season + 1)).length) break
+    season += 1
+  }
+  return season
+})
