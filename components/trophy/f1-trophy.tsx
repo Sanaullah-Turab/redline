@@ -45,8 +45,7 @@ export function F1Trophy({
   const ribbonInnerId = `${uid}-ribbon-in`
   const goldTrimId = `${uid}-gold-trim`
   const plinthGradId = `${uid}-plinth`
-  const standBodyId = `${uid}-stand-body`
-  const standDeckId = `${uid}-stand-deck`
+  const crimsonBounceId = `${uid}-crimson-bounce`
   const spotHaloId = `${uid}-spot-halo`
   const sheenCylId = `${uid}-sheen-cyl`
 
@@ -66,7 +65,7 @@ export function F1Trophy({
   return (
     <div className="trophy-svg-wrap">
       <svg
-        viewBox="0 0 460 704"
+        viewBox="0 0 460 578"
         className="trophy-svg"
         role="img"
         aria-label={activeGroup ? `${activeGroup.season} Redline World Championship Trophy` : 'Redline World Championship Trophy'}
@@ -127,24 +126,15 @@ export function F1Trophy({
             <stop offset="100%" stopColor="#06070a" />
           </linearGradient>
 
-          <linearGradient id={standBodyId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#07080b" />
-            <stop offset="20%" stopColor="#151720" />
-            <stop offset="46%" stopColor="#262a37" />
-            <stop offset="72%" stopColor="#171922" />
-            <stop offset="100%" stopColor="#06070a" />
+          <linearGradient id={crimsonBounceId} x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stopColor="#ed1b24" stopOpacity="0.44" />
+            <stop offset="55%" stopColor="#ed1b24" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#ed1b24" stopOpacity="0" />
           </linearGradient>
 
-          <radialGradient id={standDeckId} cx="50%" cy="45%" r="55%">
-            <stop offset="0%" stopColor="#fff2be" stopOpacity="0.45" />
-            <stop offset="38%" stopColor="#f5c542" stopOpacity="0.22" />
-            <stop offset="72%" stopColor="#202330" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#0b0c10" stopOpacity="1" />
-          </radialGradient>
-
           <radialGradient id={spotHaloId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#fff2b8" stopOpacity="0.34" />
-            <stop offset="45%" stopColor="#f5c542" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#fff4cb" stopOpacity="0.32" />
+            <stop offset="48%" stopColor="#f5c542" stopOpacity="0.12" />
             <stop offset="100%" stopColor="#f5c542" stopOpacity="0" />
           </radialGradient>
 
@@ -158,6 +148,7 @@ export function F1Trophy({
         </defs>
 
         <circle cx="230" cy="112" r="108" fill={`url(#${spotHaloId})`} />
+        <ellipse cx="230" cy="560" rx="172" ry="12" fill="rgb(16 0 2 / 0.85)" />
 
         <path
           d="M192 178 C122 154 88 100 104 48 C114 20 148 12 182 22 C146 32 132 58 138 92 C144 124 170 148 206 164 Z"
@@ -301,6 +292,14 @@ export function F1Trophy({
           fill={`url(#${sheenCylId})`}
           pointerEvents="none"
         />
+        <rect
+          x="154"
+          y="290"
+          width="152"
+          height="102"
+          fill={`url(#${crimsonBounceId})`}
+          pointerEvents="none"
+        />
 
         <rect x="150" y="392" width="160" height="7" rx="2" fill={`url(#${silverCylId})`} />
         <rect x="144" y="399" width="172" height="9" rx="3" fill={`url(#${goldTrimId})`} />
@@ -308,7 +307,7 @@ export function F1Trophy({
         <path d="M138 408 L322 408 L338 424 L122 424 Z" fill={`url(#${plinthGradId})`} stroke="rgb(245 197 66 / 0.42)" strokeWidth="1" />
         <rect x="114" y="424" width="232" height="12" rx="3" fill={`url(#${plinthGradId})`} stroke="rgb(255 255 255 / 0.12)" strokeWidth="1" />
 
-        <path d="M100 436 L360 436 L372 544 L88 544 Z" fill={`url(#${plinthGradId})`} stroke="rgb(255 255 255 / 0.12)" strokeWidth="1" />
+        <path d="M100 436 L360 436 L374 544 L86 544 Z" fill={`url(#${plinthGradId})`} stroke="rgb(255 255 255 / 0.14)" strokeWidth="1" />
 
         <rect x="114" y="448" width="232" height="84" rx="6" fill="#08090d" stroke={`url(#${goldTrimId})`} strokeWidth="2" />
         <rect x="118" y="452" width="224" height="2.5" rx="1" fill="#ed1b24" />
@@ -337,28 +336,8 @@ export function F1Trophy({
           {plinthMetaText}
         </text>
 
-        <rect x="78" y="544" width="304" height="12" rx="4" fill={`url(#${plinthGradId})`} stroke="rgb(245 197 66 / 0.45)" strokeWidth="1" />
-
-        <ellipse cx="230" cy="566" rx="174" ry="20" fill={`url(#${standDeckId})`} stroke={`url(#${goldTrimId})`} strokeWidth="2" />
-        <ellipse cx="230" cy="563" rx="146" ry="11" fill="rgb(255 244 200 / 0.14)" />
-        <ellipse cx="230" cy="561" rx="112" ry="7" fill="rgb(0 0 0 / 0.55)" />
-
-        <path d="M58 568 L402 568 L392 582 L68 582 Z" fill={`url(#${standBodyId})`} stroke="rgb(245 197 66 / 0.38)" strokeWidth="1" />
-        <rect x="68" y="582" width="324" height="66" fill={`url(#${standBodyId})`} stroke="rgb(255 255 255 / 0.08)" strokeWidth="1" />
-
-        {[104, 136, 168, 200, 260, 292, 324, 356].map((rx) => (
-          <line key={rx} x1={rx} y1="585" x2={rx} y2="646" stroke="rgb(255 255 255 / 0.06)" strokeWidth="1.5" />
-        ))}
-
-        <rect x="164" y="596" width="132" height="28" rx="4" fill="#090a0e" stroke="rgb(245 197 66 / 0.45)" strokeWidth="1" />
-        <text x="230" y="613" textAnchor="middle" className="trophy-stand-label">
-          HALL OF CHAMPIONS
-        </text>
-
-        <rect x="68" y="644" width="324" height="3" fill="#ed1b24" opacity="0.85" />
-        <path d="M46 648 L414 648 L428 674 L32 674 Z" fill={`url(#${standBodyId})`} stroke="rgb(245 197 66 / 0.3)" strokeWidth="1" />
-        <rect x="26" y="674" width="408" height="10" rx="4" fill="#06070a" stroke="rgb(255 255 255 / 0.1)" strokeWidth="1" />
-        <ellipse cx="230" cy="690" rx="206" ry="10" fill="rgb(0 0 0 / 0.78)" />
+        <rect x="74" y="544" width="312" height="14" rx="4" fill={`url(#${plinthGradId})`} stroke="rgb(245 197 66 / 0.48)" strokeWidth="1.2" />
+        <rect x="66" y="558" width="328" height="6" rx="3" fill="#06070a" stroke="rgb(237 27 36 / 0.35)" strokeWidth="0.8" />
       </svg>
     </div>
   )
