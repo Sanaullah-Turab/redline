@@ -1,5 +1,5 @@
 .leaderboard {
-  --lb-cols: 3.25rem minmax(0, 1fr) 5.25rem 4.75rem 5.5rem;
+  --lb-cols: 3.25rem minmax(0, 1fr) 4.25rem 5.25rem 4.75rem 5.5rem;
   --champagne: #e8cfa0;
   border: 1px solid rgb(255 255 255 / 0.1);
   border-top: 3px solid #ff2932;
@@ -157,6 +157,18 @@
   color: var(--foreground);
 }
 
+.lb-titles {
+  color: var(--muted-foreground);
+}
+
+.lb-titles[data-has-titles='true'] {
+  color: var(--gold);
+}
+
+.lb-titles-mobile {
+  display: none;
+}
+
 .lb-row[data-me='true'] {
   background: linear-gradient(90deg, rgb(237 27 36 / 0.12), transparent 65%);
   box-shadow: inset 3px 0 0 var(--primary);
@@ -205,8 +217,13 @@
     letter-spacing: 0.06em;
   }
 
-  .lb-sessions {
+  .lb-sessions,
+  .lb-titles {
     display: none;
+  }
+
+  .lb-titles-mobile {
+    display: inline-flex;
   }
 
   .lb-rank,
