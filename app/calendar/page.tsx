@@ -1,6 +1,6 @@
 import { RaceCalendar, type CalendarRace } from '@/components/race-calendar'
 import { SiteHeader } from '@/components/site-header'
-import { getSchedule, isSprint, SEASON, sessionStart } from '@/lib/f1'
+import { getActiveSeason, getSchedule, isSprint, sessionStart } from '@/lib/f1'
 import { getSeasonRoundPodiums } from '@/lib/podiums'
 import { getSession } from '@/lib/session'
 
@@ -8,9 +8,10 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Calendar' }
 
 export default async function Page() {
+  const season = await getActiveSeason()
   const [schedule, podiumMap, session] = await Promise.all([
-    getSchedule(),
-    getSeasonRoundPodiums(SEASON),
+    getSchedule(season),
+    getSeasonRoundPodiums(season),
     getSession(),
   ])
   const now = new Date()
@@ -22,7 +23,7 @@ export default async function Page() {
     return {
       round: race.round,
       name: race.name,
-      officialName: race.officialName ?? `FORMULA 1 ${race.name.toUpperCase()} ${SEASON}`,
+      officialName: race.officialName ?? `FORMULA 1 ${race.name.toUpperCase()} ${season}`,
       country: race.country,
       circuit: race.circuit,
       date: race.date,
@@ -40,7 +41,7 @@ export default async function Page() {
         <section className="race-hero">
           <div className="racing-stripes" aria-hidden="true"><span /><span /><span /></div>
           <div className="relative mx-auto max-w-7xl px-4 py-12 lg:px-8">
-            <p className="eyebrow">{SEASON} SEASON</p>
+            <p className="eyebrow">{season} SEASON</p>
             <h1 className="mt-3 font-mono text-5xl font-black uppercase italic md:text-7xl">Calendar</h1>
             <p className="mt-4 max-w-xl text-muted-foreground">
               {schedule.length} rounds. Inspect weekend podiums, track the next race, and lock in your Top 10 predictions.
@@ -52,7 +53,7 @@ export default async function Page() {
             <RaceCalendar races={races} signedIn={!!session?.user} meId={session?.user?.id} />
           ) : (
             <div className="empty-grid">
-              <p>The official {SEASON} schedule is not available yet.</p>
+              <p>The official {season} schedule is not available yet.</p>
             </div>
           )}
         </section>
