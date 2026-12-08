@@ -61,8 +61,8 @@ export function WholeGridView({
       <div className="panel">
         <div className="panel-heading">
           <h2>Championship titles</h2>
-          <Link href="/trophy" className="button-secondary">
-            View trophy <ArrowRight aria-hidden="true" />
+          <Link href="/titles" className="button-secondary">
+            View titles <ArrowRight aria-hidden="true" />
           </Link>
         </div>
         {data.titleHolders && data.titleHolders.length ? (
