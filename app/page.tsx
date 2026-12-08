@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { and, eq, sql } from 'drizzle-orm'
-import { ArrowRight, CalendarDays, CheckCircle2, Flag, MapPin, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, CalendarDays, CheckCircle2, Clock, Flag, Lock, MapPin, Trophy, Zap } from 'lucide-react'
 import { CalendarCard } from '@/components/calendar/calendar-card'
 import { Countdown } from '@/components/countdown'
 import { SiteHeader } from '@/components/site-header'
 import { db } from '@/lib/db'
 import { predictions } from '@/lib/db/schema'
 import { formatRaceWeekend, getSchedule, getActiveSeason, isSprint, nextSession, sessionLabel, sessionStart } from '@/lib/f1'
+import { weekendOpensAt, weekendStatus } from '@/lib/round-state'
 import { getSession } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
@@ -39,6 +40,8 @@ export default async function Home() {
   const preview = schedule.filter((race) => sessionStart(race, 'race') >= now).slice(0, 6)
   const upcomingSession = upcoming ? nextSession(upcoming, now) : undefined
   const upcomingIsSprint = upcoming ? isSprint(upcoming) : false
+  const upcomingStatus = upcoming ? weekendStatus(upcoming, now) : null
+  const opensLabel = upcoming ? weekendOpensAt(upcoming).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''
 
   return (
     <>
@@ -124,9 +127,11 @@ export default async function Home() {
                   )}
                 </div>
                 <div className="flex flex-col items-start justify-between gap-6 md:items-end">
-                  <span className="status-open"><CheckCircle2 /> Predictions open</span>
+                  {upcomingStatus === 'open' && <span className="status-open"><CheckCircle2 /> Predictions open</span>}
+                  {upcomingStatus === 'upcoming' && <span className="status-pending"><Clock /> Predictions open {opensLabel}</span>}
+                  {upcomingStatus === 'locked' && <span className="status-locked"><Lock /> Predictions locked</span>}
                   <Link href={session?.user ? `/predict/${upcoming.round}` : '/sign-in'} className="button-primary">
-                    Enter predictions <ArrowRight />
+                    {upcomingStatus === 'open' ? 'Enter predictions' : 'View round'} <ArrowRight />
                   </Link>
                 </div>
               </div>
