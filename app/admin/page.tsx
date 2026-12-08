@@ -3,14 +3,14 @@ import { notFound } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { getAdminSession } from '@/lib/admin'
-import { formatRaceWeekend, getSchedule, SEASON } from '@/lib/f1'
+import { formatRaceWeekend, getSchedule } from '@/lib/f1'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Admin' }
 
 export default async function Page() {
   if (!(await getAdminSession())) notFound()
-  const schedule = await getSchedule(SEASON)
+  const schedule = await getSchedule()
   return (
     <>
       <SiteHeader />

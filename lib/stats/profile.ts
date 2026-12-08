@@ -1,7 +1,7 @@
 import { desc, eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { predictions, user } from '@/lib/db/schema'
-import { SEASON } from '@/lib/f1'
+import { getActiveSeason } from '@/lib/f1'
 import { accuracy, getStandings, rankStandings } from './standings'
 
 export type RoundPoints = { round: number; points: number }
@@ -28,9 +28,10 @@ export async function getProfile(id: string, options?: { scoredOnly?: boolean })
   const [account] = await db.select({ id: user.id, name: user.name, joined: user.createdAt }).from(user).where(eq(user.id, id))
   if (!account) return null
 
+  const season = await getActiveSeason()
   const [standings, rows] = await Promise.all([
     getStandings(),
-    db.select().from(predictions).where(sql`${predictions.userId} = ${id} and ${predictions.season} = ${SEASON}`).orderBy(desc(predictions.round)),
+    db.select().from(predictions).where(sql`${predictions.userId} = ${id} and ${predictions.season} = ${season}`).orderBy(desc(predictions.round)),
   ])
 
   const scoredRows = rows.filter((row) => row.scored)

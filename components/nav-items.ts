@@ -4,7 +4,7 @@ export type NavItem = { href: string; label: string; subtitle: string; icon: Luc
 
 const NAV_ITEMS: NavItem[] = [
   { href: '/', label: 'Home', subtitle: 'Predictions and round status', icon: Home },
-  { href: '/calendar', label: 'Calendar', subtitle: '2026 Grand Prix schedule', icon: CalendarDays },
+  { href: '/calendar', label: 'Calendar', subtitle: 'Grand Prix schedule', icon: CalendarDays },
   { href: '/leaderboard', label: 'Leaderboard', subtitle: 'Championship standings', icon: Trophy },
   { href: '/stats', label: 'Stats', subtitle: 'Season telemetry and accuracy', icon: BarChart3 },
   { href: '/picks', label: 'My Picks', subtitle: 'Weekend predictions and scored hits', icon: ListChecks },

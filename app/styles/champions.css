@@ -114,6 +114,7 @@
 .champion-banner__names a {
   overflow: hidden;
   max-width: 100%;
+  padding-right: 0.14em;
   color: #ffffff;
   font: italic 900 clamp(1.5rem, 4vw, 2.4rem) / 1.05 var(--font-display);
   text-overflow: ellipsis;

@@ -263,13 +263,23 @@ svg {
   letter-spacing: 0.12em;
 }
 
-.status-open {
+.status-open,
+.status-pending,
+.status-locked {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   font-size: 0.84rem;
   font-weight: 600;
   color: #4ade80;
+}
+
+.status-pending {
+  color: var(--amber);
+}
+
+.status-locked {
+  color: var(--muted-foreground);
 }
 
 .section-heading {

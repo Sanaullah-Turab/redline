@@ -1,7 +1,7 @@
 import { normalizeDriverId, resolveDriverId } from '@/lib/driver-mapping'
 import { getFastF1OfficialResults } from '@/lib/fastf1'
 import { getOpenF1OfficialResults } from '@/lib/openf1'
-import { api, SEASON } from './client'
+import { api, BASE_SEASON } from './client'
 import { getSchedule } from './schedule'
 import type { OfficialResult, OfficialResultOutcome, Race, SessionType } from './types'
 
@@ -100,7 +100,7 @@ export async function getOfficialResults(season: number, round: number, type: Se
       jolpicaOutcome = 'no endpoint'
     }
 
-    if (season !== SEASON) {
+    if (season < BASE_SEASON) {
       return { result: null, pendingReason: `Jolpica ${jolpicaOutcome}; OpenF1 not supported for season ${season}` }
     }
 

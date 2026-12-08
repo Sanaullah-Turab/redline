@@ -1,4 +1,4 @@
-export const SEASON = 2026
+export const BASE_SEASON = 2026
 const API = process.env.JOLPICA_API_URL ?? 'https://api.jolpi.ca/ergast/f1'
 
 export async function api(path: string, options: { timeoutMs?: number; revalidate?: number } = {}) {

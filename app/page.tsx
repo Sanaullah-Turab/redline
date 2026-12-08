@@ -1,20 +1,24 @@
 import Link from 'next/link'
 import { and, eq, sql } from 'drizzle-orm'
-import { ArrowRight, CalendarDays, CheckCircle2, Flag, MapPin, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, CalendarDays, CheckCircle2, Clock, Flag, Lock, MapPin, Trophy, Zap } from 'lucide-react'
 import { CalendarCard } from '@/components/calendar/calendar-card'
 import { Countdown } from '@/components/countdown'
 import { SiteHeader } from '@/components/site-header'
 import { db } from '@/lib/db'
 import { predictions } from '@/lib/db/schema'
-import { formatRaceWeekend, getSchedule, isSprint, nextSession, SEASON, sessionLabel, sessionStart } from '@/lib/f1'
+import { formatRaceWeekend, getSchedule, getActiveSeason, isSprint, nextSession, sessionLabel, sessionStart } from '@/lib/f1'
+import { weekendOpensAt, weekendStatus } from '@/lib/round-state'
 import { getSession } from '@/lib/session'
+import { getChampionship } from '@/lib/stats'
 
 export const dynamic = 'force-dynamic'
 
 export default async function Home() {
-  const [schedule, session, userStats] = await Promise.all([
-    getSchedule(),
+  const season = await getActiveSeason()
+  const [schedule, session, championship, userStats] = await Promise.all([
+    getSchedule(season),
     getSession(),
+    getChampionship(),
     getSession().then(async (sess) => {
       if (!sess?.user) return null
       const [row] = await db
@@ -23,12 +27,12 @@ export default async function Home() {
           picks: sql<number>`count(*)::int`,
         })
         .from(predictions)
-        .where(and(eq(predictions.userId, sess.user.id), eq(predictions.season, SEASON)))
+        .where(and(eq(predictions.userId, sess.user.id), eq(predictions.season, season)))
       return row ?? null
     }),
   ])
   const now = new Date()
-  const upcoming = schedule.find((race) => sessionStart(race, 'race') > now) ?? schedule.at(-1)
+  const upcoming = schedule.find((race) => sessionStart(race, 'race') > now)
   const completed = schedule.filter((race) => sessionStart(race, 'race') < now).length
   const sprintRounds = schedule.filter(isSprint).length
 
@@ -38,6 +42,8 @@ export default async function Home() {
   const preview = schedule.filter((race) => sessionStart(race, 'race') >= now).slice(0, 6)
   const upcomingSession = upcoming ? nextSession(upcoming, now) : undefined
   const upcomingIsSprint = upcoming ? isSprint(upcoming) : false
+  const upcomingStatus = upcoming ? weekendStatus(upcoming, now) : null
+  const opensLabel = upcoming ? weekendOpensAt(upcoming).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''
 
   return (
     <>
@@ -47,7 +53,7 @@ export default async function Home() {
           <div className="racing-stripes" aria-hidden="true"><span /><span /><span /></div>
           <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 lg:grid-cols-[1.2fr_.8fr] lg:px-8 lg:py-20">
             <div className="flex flex-col items-start gap-6">
-              <p className="eyebrow">THE {SEASON} PREDICTION CHAMPIONSHIP</p>
+              <p className="eyebrow">THE {season} PREDICTION CHAMPIONSHIP</p>
               <h1 className="text-balance font-mono text-6xl font-black uppercase italic leading-none md:text-8xl">
                 Call the grid.<br />
                 <span className="text-primary">Own the season.</span>
@@ -68,7 +74,7 @@ export default async function Home() {
             </div>
 
             <div className="hero-panel rise" style={{ '--i': 3 } as React.CSSProperties}>
-              <span className="hero-round" aria-hidden="true">R{String(upcoming?.round ?? 1).padStart(2, '0')}</span>
+              <span className="hero-round" aria-hidden="true">R{String(upcoming?.round ?? schedule.at(-1)?.round ?? 1).padStart(2, '0')}</span>
               {upcoming && <p className="font-mono text-2xl font-black uppercase italic">{upcoming.name}</p>}
               {upcomingSession ? (
                 <Countdown target={upcomingSession.start.toISOString()} label={`${sessionLabel(upcomingSession.type)} starts in`} />
@@ -123,11 +129,34 @@ export default async function Home() {
                   )}
                 </div>
                 <div className="flex flex-col items-start justify-between gap-6 md:items-end">
-                  <span className="status-open"><CheckCircle2 /> Predictions open</span>
+                  {upcomingStatus === 'open' && <span className="status-open"><CheckCircle2 /> Predictions open</span>}
+                  {upcomingStatus === 'upcoming' && <span className="status-pending"><Clock /> Predictions open {opensLabel}</span>}
+                  {upcomingStatus === 'locked' && <span className="status-locked"><Lock /> Predictions locked</span>}
                   <Link href={session?.user ? `/predict/${upcoming.round}` : '/sign-in'} className="button-primary">
-                    Enter predictions <ArrowRight />
+                    {upcomingStatus === 'open' ? 'Enter predictions' : 'View round'} <ArrowRight />
                   </Link>
                 </div>
+              </div>
+            </article>
+          )}
+
+          {!upcoming && schedule.length > 0 && (
+            <article className="next-race">
+              <div className="race-kicker">
+                <span>SEASON COMPLETE</span>
+                <span>{season}</span>
+              </div>
+              <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-[1fr_auto] md:items-end md:p-10">
+                <div className="min-w-0">
+                  <p className="eyebrow">{championship.champions.length ? `${season} CHAMPION` : 'FINAL STANDINGS'}</p>
+                  <h2 className="mt-2 wrap-anywhere font-mono text-4xl font-black uppercase italic md:text-6xl">
+                    {championship.champions.length ? championship.champions.map((champion) => champion.name).join(' & ') : 'That is a wrap'}
+                  </h2>
+                  <p className="mt-4 text-white/90">The {season + 1} calendar appears here automatically once it is published.</p>
+                </div>
+                <Link href="/leaderboard" className="button-primary">
+                  Final standings <ArrowRight />
+                </Link>
               </div>
             </article>
           )}
@@ -140,7 +169,12 @@ export default async function Home() {
             <Link href="/calendar" className="button-secondary">Full calendar <ArrowRight /></Link>
           </div>
 
-          {schedule.length ? (
+          {schedule.length && !preview.length ? (
+            <div className="empty-grid">
+              <Flag />
+              <p>No races left in {season}. The {season + 1} calendar will appear here automatically once it is published.</p>
+            </div>
+          ) : schedule.length ? (
             <div className="f1-calendar-grid">
               {preview.map((race, index) => (
                 <CalendarCard
@@ -151,7 +185,7 @@ export default async function Home() {
                   race={{
                     round: race.round,
                     name: race.name,
-                    officialName: race.officialName ?? `FORMULA 1 ${race.name.toUpperCase()} ${SEASON}`,
+                    officialName: race.officialName ?? `FORMULA 1 ${race.name.toUpperCase()} ${season}`,
                     country: race.country,
                     circuit: race.circuit,
                     date: race.date,
@@ -166,7 +200,7 @@ export default async function Home() {
           ) : (
             <div className="empty-grid">
               <Flag />
-              <p>The official {SEASON} schedule is not available from Jolpica yet. Redline will populate it automatically when published.</p>
+              <p>The official {season} schedule is not available from Jolpica yet. Redline will populate it automatically when published.</p>
             </div>
           )}
         </section>

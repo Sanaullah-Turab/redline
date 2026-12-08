@@ -8,7 +8,7 @@ import { getAdminSession } from '@/lib/admin'
 import { db } from '@/lib/db'
 import { sessionClassifications } from '@/lib/db/schema'
 import { getDriverCatalog, getRoundDriverRows, mergeRoundDrivers } from '@/lib/drivers/round-drivers'
-import { BASE_DRIVERS, formatRaceWeekend, getSchedule, SEASON, type ReferenceKind } from '@/lib/f1'
+import { BASE_DRIVERS, formatRaceWeekend, getActiveSeason, getSchedule, type ReferenceKind } from '@/lib/f1'
 import { allPredictionsLocked } from '@/lib/round-state'
 import { getShortcut } from '@/lib/reference'
 import { and, eq } from 'drizzle-orm'
@@ -23,18 +23,19 @@ const KINDS: { kind: ReferenceKind; title: string }[] = [
 export default async function Page({ params }: { params: Promise<{ round: string }> }) {
   if (!(await getAdminSession())) notFound()
   const round = Number((await params).round)
-  const race = Number.isInteger(round) ? (await getSchedule(SEASON)).find((entry) => entry.round === round) : undefined
+  const season = await getActiveSeason()
+  const race = Number.isInteger(round) ? (await getSchedule(season)).find((entry) => entry.round === round) : undefined
   if (!race) notFound()
 
   const [rows, catalog, shortcuts] = await Promise.all([
-    getRoundDriverRows(SEASON, round),
-    getDriverCatalog(SEASON),
-    Promise.all(KINDS.map(({ kind }) => getShortcut(SEASON, race, kind))),
+    getRoundDriverRows(season, round),
+    getDriverCatalog(season),
+    Promise.all(KINDS.map(({ kind }) => getShortcut(season, race, kind))),
   ])
   const entered = mergeRoundDrivers(rows)
   const enteredIds = new Set(entered.map((driver) => driver.id))
   const withdrawn = [...catalog.values()].filter((driver) => !enteredIds.has(driver.id) && (BASE_DRIVERS.some((base) => base.id === driver.id) || rows.some((row) => row.driverId === driver.id)))
-  const manualRows = await db.select({ sessionType: sessionClassifications.sessionType }).from(sessionClassifications).where(and(eq(sessionClassifications.season, SEASON), eq(sessionClassifications.round, round), eq(sessionClassifications.source, 'manual')))
+  const manualRows = await db.select({ sessionType: sessionClassifications.sessionType }).from(sessionClassifications).where(and(eq(sessionClassifications.season, season), eq(sessionClassifications.round, round), eq(sessionClassifications.source, 'manual')))
   const manual = new Set(manualRows.map((row) => row.sessionType))
 
   return (

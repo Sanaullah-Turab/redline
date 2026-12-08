@@ -1,5 +1,5 @@
 import { scoreRound } from '@/lib/scoring'
-import { SEASON, type SessionType } from '@/lib/f1'
+import { getActiveSeason, type SessionType } from '@/lib/f1'
 import { NextRequest, NextResponse } from 'next/server'
 
 const VALID_TYPES: SessionType[] = ['qualifying', 'race', 'sprint-qualifying', 'sprint']
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const force = request.nextUrl.searchParams.get('force') === 'true'
   if (!Number.isInteger(round) || !VALID_TYPES.includes(type)) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   try {
-    return NextResponse.json(await scoreRound(SEASON, round, type, undefined, { force }))
+    return NextResponse.json(await scoreRound(await getActiveSeason(), round, type, undefined, { force }))
   } catch (err: any) {
     return NextResponse.json({ error: err?.message ?? 'Internal Server Error' }, { status: 500 })
   }
