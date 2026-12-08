@@ -4,15 +4,17 @@ import { db } from '@/lib/db'
 import { eventResults, predictions } from '@/lib/db/schema'
 
 export const getSeasonPredictions = cache(async () => {
-  return db.select().from(predictions).where(eq(predictions.season, SEASON))
+  const season = await getActiveSeason()
+  return db.select().from(predictions).where(eq(predictions.season, season))
 })
 
 export const getSeasonEventResults = cache(async () => {
-  return db.select().from(eventResults).where(eq(eventResults.season, SEASON))
+  const season = await getActiveSeason()
+  return db.select().from(eventResults).where(eq(eventResults.season, season))
 })
 import { areDriversEquivalent, normalizeDriverId } from '@/lib/driver-mapping'
 import { getDriverCatalog } from '@/lib/drivers/round-drivers'
-import { getSchedule, SEASON, sessionLabel, type Driver, type SessionType } from '@/lib/f1'
+import { getActiveSeason, getSchedule, sessionLabel, type Driver, type SessionType } from '@/lib/f1'
 import { accuracy, getStandings, rankStandings } from './standings'
 
 export const MIN_DRIVER_PICKS = 3
@@ -136,12 +138,13 @@ function resolveDriverDisplay(id: string, catalog: Map<string, Driver>) {
 }
 
 export async function getMyStats(userId: string): Promise<MyStatsData | null> {
+  const season = await getActiveSeason()
   const [standings, schedule, allPreds, allResults, catalog] = await Promise.all([
     getStandings(),
-    getSchedule(SEASON),
+    getSchedule(season),
     getSeasonPredictions(),
     getSeasonEventResults(),
-    getDriverCatalog(SEASON),
+    getDriverCatalog(season),
   ])
 
   const ranked = rankStandings(standings)
