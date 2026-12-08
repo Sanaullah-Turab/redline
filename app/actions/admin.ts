@@ -57,7 +57,7 @@ export async function addRoundDriver(round: number, input: { number: string; cod
     if (replaces && !catalog.has(replaces)) throw new Error('Unknown driver to replace')
     await db
       .insert(roundDrivers)
-      .values({ season: season, round, driverId: id, code, number, givenName, familyName, nationality: clean(input.nationality), replaces, status: 'entered', source: 'manual' })
+      .values({ season, round, driverId: id, code, number, givenName, familyName, nationality: clean(input.nationality), replaces, status: 'entered', source: 'manual' })
       .onConflictDoUpdate({ target: [roundDrivers.season, roundDrivers.round, roundDrivers.driverId], set: { code, number, givenName, familyName, nationality: clean(input.nationality), replaces, status: 'entered', source: 'manual' } })
     revalidatePath(`/predict/${round}`); revalidatePath(`/admin/${round}`)
   })
@@ -80,7 +80,7 @@ export async function setDriverEntry(round: number, driverId: string, entered: b
       if ((used?.count ?? 0) > 0) throw new Error('Existing predictions already include this driver')
       await db
         .insert(roundDrivers)
-        .values({ season: season, round, driverId, code: driver.code, number: driver.number, givenName: driver.givenName, familyName: driver.familyName, nationality: driver.nationality, replaces: driver.replaces ?? null, status: 'withdrawn', source: 'manual' })
+        .values({ season, round, driverId, code: driver.code, number: driver.number, givenName: driver.givenName, familyName: driver.familyName, nationality: driver.nationality, replaces: driver.replaces ?? null, status: 'withdrawn', source: 'manual' })
         .onConflictDoUpdate({ target: [roundDrivers.season, roundDrivers.round, roundDrivers.driverId], set: { status: 'withdrawn', source: 'manual' } })
     } else {
       await db.update(roundDrivers).set({ status: 'entered', source: 'manual' }).where(and(eq(roundDrivers.season, season), eq(roundDrivers.round, round), eq(roundDrivers.driverId, driverId)))
