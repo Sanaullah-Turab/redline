@@ -5,7 +5,7 @@ import { db } from '@/lib/db'
 import { predictions } from '@/lib/db/schema'
 import { getDriverCatalog, getRoundDrivers } from '@/lib/drivers/round-drivers'
 import { syncRoundDrivers } from '@/lib/drivers/sync'
-import { formatRaceWeekend, getSchedule, isSprint, SEASON, sessionStart, type SessionType } from '@/lib/f1'
+import { formatRaceWeekend, getActiveSeason, getSchedule, isSprint, sessionStart, type SessionType } from '@/lib/f1'
 import { getShortcut } from '@/lib/reference'
 import { and, eq } from 'drizzle-orm'
 import { CalendarDays, MapPin, Zap } from 'lucide-react'
@@ -21,9 +21,10 @@ export default async function Page({ params }: { params: Promise<{ round: string
   const session = await getSession()
   if (!session?.user) redirect('/sign-in')
 
+  const season = await getActiveSeason()
   const [schedule, picks] = await Promise.all([
-    getSchedule(),
-    db.select().from(predictions).where(and(eq(predictions.userId, session.user.id), eq(predictions.season, SEASON), eq(predictions.round, round))),
+    getSchedule(season),
+    db.select().from(predictions).where(and(eq(predictions.userId, session.user.id), eq(predictions.season, season), eq(predictions.round, round))),
   ])
 
   const event = schedule.find((race) => race.round === round)
@@ -34,11 +35,11 @@ export default async function Page({ params }: { params: Promise<{ round: string
   const weekendOpen = now.getTime() >= new Date(`${event.date}T00:00:00Z`).getTime() - WEEKEND_LEAD_MS
 
   const [practice3, grid] = await Promise.all([
-    getShortcut(SEASON, event, 'practice-3', now),
-    getShortcut(SEASON, event, 'grid', now),
-    weekendOpen ? syncRoundDrivers(SEASON, event) : undefined,
+    getShortcut(season, event, 'practice-3', now),
+    getShortcut(season, event, 'grid', now),
+    weekendOpen ? syncRoundDrivers(season, event) : undefined,
   ])
-  const [drivers, catalog] = await Promise.all([getRoundDrivers(SEASON, round), getDriverCatalog(SEASON)])
+  const [drivers, catalog] = await Promise.all([getRoundDrivers(season, round), getDriverCatalog(season)])
 
   const types: SessionType[] = ['qualifying', 'race', 'sprint-qualifying', 'sprint']
   const initial = Object.fromEntries(types.map((type) => [type, picks.find((p) => p.sessionType === type)?.positions ?? []])) as Record<SessionType, string[]>
@@ -53,7 +54,7 @@ export default async function Page({ params }: { params: Promise<{ round: string
     <main>
       <section className="race-hero">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 lg:px-8">
-          <p className="eyebrow">ROUND {String(round).padStart(2, '0')} · 2026{isSprintWeekend && <span className="sprint-badge"><Zap aria-hidden="true" />SPRINT</span>}</p>
+          <p className="eyebrow">ROUND {String(round).padStart(2, '0')} · {season}{isSprintWeekend && <span className="sprint-badge"><Zap aria-hidden="true" />SPRINT</span>}</p>
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="min-w-0">
               <h1 className="text-balance wrap-anywhere font-mono text-4xl font-black uppercase italic sm:text-5xl md:text-7xl">{event.name}</h1>
