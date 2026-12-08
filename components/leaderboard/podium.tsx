@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Trophy } from 'lucide-react'
-import { ReigningPlate } from '@/components/champion-badges'
+import { ReigningPlate, TitleCountBadge } from '@/components/champion-badges'
 import type { ChampionshipStatus, RankedStanding } from '@/lib/stats'
 
 const PODIUM_ORDER = [1, 0, 2]
@@ -28,6 +28,7 @@ export function Podium({ rows, championship }: { rows: RankedStanding[]; champio
             <span className="podium-name">
               <b>{row.name}</b>
               {!isChampion && reigningIds.has(row.id) && championship.reigning && <ReigningPlate season={championship.reigning.season} />}
+              {row.titles > 0 && <TitleCountBadge count={row.titles} seasons={row.titleSeasons} />}
             </span>
             <strong>{row.points}</strong>
           </Link>
