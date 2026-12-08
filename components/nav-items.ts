@@ -6,7 +6,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/', label: 'Home', subtitle: 'Predictions and round status', icon: Home },
   { href: '/calendar', label: 'Calendar', subtitle: 'Grand Prix schedule', icon: CalendarDays },
   { href: '/leaderboard', label: 'Leaderboard', subtitle: 'Championship standings', icon: Trophy },
-  { href: '/trophy', label: 'Trophy', subtitle: 'Champions and engraved trophy', icon: Award },
+  { href: '/titles', label: 'Titles', subtitle: 'Champions and engraved trophy', icon: Award },
   { href: '/stats', label: 'Stats', subtitle: 'Season telemetry and accuracy', icon: BarChart3 },
   { href: '/picks', label: 'My Picks', subtitle: 'Weekend predictions and scored hits', icon: ListChecks },
 ]
