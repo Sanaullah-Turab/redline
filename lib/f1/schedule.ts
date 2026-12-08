@@ -76,9 +76,7 @@ async function fetchScheduleInternal(season: number): Promise<Race[]> {
   } catch {}
 
   const fallback = defaultSchedule(season)
-  if (fallback.length > 0) {
-    scheduleCache.set(season, { races: fallback, expiresAt: Date.now() + FALLBACK_TTL_MS })
-  }
+  scheduleCache.set(season, { races: fallback, expiresAt: Date.now() + FALLBACK_TTL_MS })
   return fallback
 }
 
