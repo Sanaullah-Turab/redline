@@ -47,11 +47,27 @@ export const roundPodiums = pgTable('round_podiums', {
   computedAt: timestamp('computedAt').notNull().defaultNow(),
 }, (table) => [unique().on(table.season, table.round, table.userId), index('round_podiums_season_round_idx').on(table.season, table.round)])
 
+export const championshipTitles = pgTable('championship_titles', {
+  id: serial('id').primaryKey(),
+  season: integer('season').notNull(),
+  userId: text('userId').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  userName: text('userName').notNull(),
+  points: integer('points').notNull(),
+  scoredSessions: integer('scoredSessions').notNull().default(0),
+  rounds: integer('rounds').notNull().default(0),
+  awardedAt: timestamp('awardedAt').notNull().defaultNow(),
+}, (table) => [unique().on(table.season, table.userId), index('championship_titles_season_idx').on(table.season), index('championship_titles_user_idx').on(table.userId)])
+
 // Relations: lets Drizzle relational queries resolve user names from predictions and vice-versa
 export const userRelations = relations(user, ({ many }) => ({
   predictions: many(predictions),
+  championshipTitles: many(championshipTitles),
 }))
 
 export const predictionsRelations = relations(predictions, ({ one }) => ({
   user: one(user, { fields: [predictions.userId], references: [user.id] }),
+}))
+
+export const championshipTitlesRelations = relations(championshipTitles, ({ one }) => ({
+  user: one(user, { fields: [championshipTitles.userId], references: [user.id] }),
 }))
