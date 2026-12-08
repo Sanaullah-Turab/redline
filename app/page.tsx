@@ -29,7 +29,7 @@ export default async function Home() {
     }),
   ])
   const now = new Date()
-  const upcoming = schedule.find((race) => sessionStart(race, 'race') > now) ?? schedule.at(-1)
+  const upcoming = schedule.find((race) => sessionStart(race, 'race') > now)
   const completed = schedule.filter((race) => sessionStart(race, 'race') < now).length
   const sprintRounds = schedule.filter(isSprint).length
 
@@ -69,7 +69,7 @@ export default async function Home() {
             </div>
 
             <div className="hero-panel rise" style={{ '--i': 3 } as React.CSSProperties}>
-              <span className="hero-round" aria-hidden="true">R{String(upcoming?.round ?? 1).padStart(2, '0')}</span>
+              <span className="hero-round" aria-hidden="true">R{String(upcoming?.round ?? schedule.at(-1)?.round ?? 1).padStart(2, '0')}</span>
               {upcoming && <p className="font-mono text-2xl font-black uppercase italic">{upcoming.name}</p>}
               {upcomingSession ? (
                 <Countdown target={upcomingSession.start.toISOString()} label={`${sessionLabel(upcomingSession.type)} starts in`} />
