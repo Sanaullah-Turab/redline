@@ -9,7 +9,15 @@ export type SeasonTitlesGroup = {
 
 const BAND_COUNT = 6
 const BAND_Y_START = 188
-const BAND_HEIGHT = 34
+const BAND_HEIGHT = 33
+const CROWN_TICKS = Array.from({ length: 12 }, (_, idx) => {
+  const angle = (idx * Math.PI) / 6
+  const x1 = 230 + Math.cos(angle) * 35
+  const y1 = 72 + Math.sin(angle) * 35
+  const x2 = 230 + Math.cos(angle) * 38.5
+  const y2 = 72 + Math.sin(angle) * 38.5
+  return { x1, y1, x2, y2 }
+})
 
 function formatBandName(champions: ChampionshipTitleRecord[]): string {
   if (champions.length === 1) return champions[0].userName
@@ -17,15 +25,15 @@ function formatBandName(champions: ChampionshipTitleRecord[]): string {
 }
 
 function bandSignatureSize(text: string): number {
-  if (text.length > 20) return 15
-  if (text.length > 14) return 18
-  return 21
+  if (text.length > 20) return 14
+  if (text.length > 14) return 17
+  return 20
 }
 
 function plinthSignatureSize(text: string): number {
-  if (text.length > 20) return 24
-  if (text.length > 14) return 28
-  return 32
+  if (text.length > 20) return 23
+  if (text.length > 14) return 27
+  return 31
 }
 
 export function F1Trophy({
@@ -72,13 +80,13 @@ export function F1Trophy({
       >
         <defs>
           <linearGradient id={silverCylId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#454a54" />
-            <stop offset="14%" stopColor="#b9c0cc" />
+            <stop offset="0%" stopColor="#40454f" />
+            <stop offset="14%" stopColor="#aeb6c4" />
             <stop offset="30%" stopColor="#ffffff" />
-            <stop offset="48%" stopColor="#9aa2b0" />
-            <stop offset="72%" stopColor="#e6eaf2" />
-            <stop offset="88%" stopColor="#848b99" />
-            <stop offset="100%" stopColor="#353942" />
+            <stop offset="48%" stopColor="#949cab" />
+            <stop offset="72%" stopColor="#e4e8f0" />
+            <stop offset="88%" stopColor="#7c8391" />
+            <stop offset="100%" stopColor="#31353e" />
           </linearGradient>
 
           <linearGradient id={goldCylId} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -100,113 +108,131 @@ export function F1Trophy({
 
           <linearGradient id={ribbonLeftId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="30%" stopColor="#d4dae4" />
-            <stop offset="68%" stopColor="#7d8492" />
-            <stop offset="100%" stopColor="#393e48" />
+            <stop offset="28%" stopColor="#d4dae4" />
+            <stop offset="68%" stopColor="#79808e" />
+            <stop offset="100%" stopColor="#343943" />
           </linearGradient>
 
           <linearGradient id={ribbonRightId} x1="100%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="30%" stopColor="#dce1eb" />
-            <stop offset="68%" stopColor="#838a98" />
-            <stop offset="100%" stopColor="#383d47" />
+            <stop offset="28%" stopColor="#dce1eb" />
+            <stop offset="68%" stopColor="#7f8694" />
+            <stop offset="100%" stopColor="#343943" />
           </linearGradient>
 
           <linearGradient id={ribbonInnerId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#5c6270" />
-            <stop offset="50%" stopColor="#d7dce6" />
-            <stop offset="100%" stopColor="#4c515d" />
+            <stop offset="0%" stopColor="#555b68" />
+            <stop offset="50%" stopColor="#dce1eb" />
+            <stop offset="100%" stopColor="#464b57" />
           </linearGradient>
 
           <linearGradient id={plinthGradId} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#07080c" />
             <stop offset="26%" stopColor="#1b1e28" />
-            <stop offset="50%" stopColor="#2b2f3c" />
-            <stop offset="76%" stopColor="#161821" />
+            <stop offset="50%" stopColor="#2a2e3b" />
+            <stop offset="76%" stopColor="#151720" />
             <stop offset="100%" stopColor="#06070a" />
           </linearGradient>
 
           <linearGradient id={crimsonBounceId} x1="50%" y1="100%" x2="50%" y2="0%">
-            <stop offset="0%" stopColor="#ed1b24" stopOpacity="0.44" />
-            <stop offset="55%" stopColor="#ed1b24" stopOpacity="0.14" />
+            <stop offset="0%" stopColor="#ed1b24" stopOpacity="0.4" />
+            <stop offset="55%" stopColor="#ed1b24" stopOpacity="0.12" />
             <stop offset="100%" stopColor="#ed1b24" stopOpacity="0" />
           </linearGradient>
 
           <radialGradient id={spotHaloId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#fff4cb" stopOpacity="0.32" />
-            <stop offset="48%" stopColor="#f5c542" stopOpacity="0.12" />
+            <stop offset="0%" stopColor="#fff6d6" stopOpacity="0.26" />
+            <stop offset="48%" stopColor="#f5c542" stopOpacity="0.1" />
             <stop offset="100%" stopColor="#f5c542" stopOpacity="0" />
           </radialGradient>
 
           <linearGradient id={sheenCylId} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="rgb(0 0 0 / 0.28)" />
-            <stop offset="22%" stopColor="rgb(255 255 255 / 0.26)" />
+            <stop offset="22%" stopColor="rgb(255 255 255 / 0.24)" />
             <stop offset="44%" stopColor="rgb(255 255 255 / 0.02)" />
-            <stop offset="74%" stopColor="rgb(255 255 255 / 0.16)" />
-            <stop offset="100%" stopColor="rgb(0 0 0 / 0.38)" />
+            <stop offset="74%" stopColor="rgb(255 255 255 / 0.14)" />
+            <stop offset="100%" stopColor="rgb(0 0 0 / 0.36)" />
           </linearGradient>
         </defs>
 
-        <circle cx="230" cy="112" r="108" fill={`url(#${spotHaloId})`} />
-        <ellipse cx="230" cy="560" rx="172" ry="12" fill="rgb(16 0 2 / 0.85)" />
+        <circle cx="230" cy="108" r="106" fill={`url(#${spotHaloId})`} />
+        <ellipse cx="230" cy="560" rx="164" ry="11" fill="rgb(16 0 2 / 0.85)" />
 
         <path
-          d="M192 178 C122 154 88 100 104 48 C114 20 148 12 182 22 C146 32 132 58 138 92 C144 124 170 148 206 164 Z"
+          d="M196 176 C126 150 92 98 108 46 C118 18 150 10 184 22 C148 32 134 58 140 90 C146 122 172 148 208 164 Z"
           fill={`url(#${ribbonLeftId})`}
-          stroke="rgb(255 255 255 / 0.45)"
-          strokeWidth="1"
+          stroke="rgb(255 255 255 / 0.42)"
+          strokeWidth="0.9"
         />
         <path
-          d="M268 178 C338 154 372 100 356 48 C346 20 312 12 278 22 C314 32 328 58 322 92 C316 124 290 148 254 164 Z"
+          d="M264 176 C334 150 368 98 352 46 C342 18 310 10 276 22 C312 32 326 58 320 90 C314 122 288 148 252 164 Z"
           fill={`url(#${ribbonRightId})`}
-          stroke="rgb(255 255 255 / 0.45)"
-          strokeWidth="1"
+          stroke="rgb(255 255 255 / 0.42)"
+          strokeWidth="0.9"
         />
 
         <path
-          d="M198 168 C156 146 138 112 146 74 C152 48 172 30 198 24 C178 40 168 62 170 88 C172 118 186 144 210 164 Z"
+          d="M202 168 C160 144 142 110 150 74 C156 48 176 30 202 24 C182 40 172 62 174 88 C176 118 190 144 212 164 Z"
           fill={`url(#${ribbonInnerId})`}
-          opacity="0.88"
+          opacity="0.9"
         />
         <path
-          d="M262 168 C304 146 322 112 314 74 C308 48 288 30 262 24 C282 40 292 62 290 88 C288 118 274 144 250 164 Z"
+          d="M258 168 C300 144 318 110 310 74 C304 48 284 30 258 24 C278 40 288 62 286 88 C284 118 270 144 248 164 Z"
           fill={`url(#${ribbonInnerId})`}
-          opacity="0.88"
+          opacity="0.9"
         />
 
         <path
-          d="M184 174 C152 142 142 104 150 68 C156 42 178 24 204 20"
+          d="M188 172 C156 140 146 104 154 68 C160 42 182 24 206 20"
           fill="none"
           stroke={`url(#${goldTrimId})`}
-          strokeWidth="2.4"
+          strokeWidth="2.1"
           strokeLinecap="round"
         />
         <path
-          d="M276 174 C308 142 318 104 310 68 C304 42 282 24 256 20"
+          d="M272 172 C304 140 314 104 306 68 C300 42 278 24 254 20"
           fill="none"
           stroke={`url(#${goldTrimId})`}
-          strokeWidth="2.4"
+          strokeWidth="2.1"
           strokeLinecap="round"
         />
 
-        <circle cx="230" cy="72" r="46" fill="none" stroke={`url(#${silverCylId})`} strokeWidth="11" />
-        <circle cx="230" cy="72" r="40" fill="none" stroke={`url(#${goldTrimId})`} strokeWidth="2.4" />
-        <circle cx="230" cy="72" r="52" fill="none" stroke={`url(#${goldTrimId})`} strokeWidth="1.5" />
-        <circle cx="230" cy="72" r="34" fill="rgb(10 11 16 / 0.78)" stroke="rgb(245 197 66 / 0.42)" strokeWidth="1" />
+        <circle cx="230" cy="72" r="45" fill="none" stroke={`url(#${silverCylId})`} strokeWidth="9.5" />
+        <circle cx="230" cy="72" r="39.5" fill="none" stroke={`url(#${goldTrimId})`} strokeWidth="2.2" />
+        <circle cx="230" cy="72" r="50.5" fill="none" stroke={`url(#${goldTrimId})`} strokeWidth="1.4" />
+        <circle cx="230" cy="72" r="34" fill="rgb(8 9 13 / 0.84)" stroke="rgb(245 197 66 / 0.35)" strokeWidth="1" />
+
+        {CROWN_TICKS.map((tick, idx) => (
+          <line
+            key={idx}
+            x1={tick.x1}
+            y1={tick.y1}
+            x2={tick.x2}
+            y2={tick.y2}
+            stroke="rgb(245 197 66 / 0.55)"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        ))}
 
         <path
-          d="M206 72 L222 56 L230 64 L238 56 L254 72 L238 88 L230 80 L222 88 Z"
+          d="M210 78 L223 64 L230 71 L237 64 L250 78 L230 69 Z"
           fill={`url(#${goldTrimId})`}
-          opacity="0.95"
         />
-        <circle cx="230" cy="72" r="6" fill="#0b0c10" stroke="#f5c542" strokeWidth="1.6" />
+        <path
+          d="M214 64 L230 53 L246 64 L230 60 Z"
+          fill={`url(#${goldTrimId})`}
+          opacity="0.9"
+        />
+        <circle cx="230" cy="76" r="3.5" fill="#ed1b24" stroke="#f5c542" strokeWidth="1.2" />
 
-        <path d="M230 124 L230 170" stroke={`url(#${silverCylId})`} strokeWidth="26" strokeLinecap="butt" />
-        <path d="M196 160 L264 160 L280 174 L180 174 Z" fill={`url(#${silverCylId})`} />
-        <rect x="148" y="174" width="164" height="8" rx="3" fill={`url(#${goldTrimId})`} />
-        <rect x="152" y="182" width="156" height="6" fill={`url(#${silverCylId})`} />
+        <path d="M230 123 L230 168" stroke={`url(#${silverCylId})`} strokeWidth="24" strokeLinecap="butt" />
+        <path d="M198 158 L262 158 L278 172 L182 172 Z" fill={`url(#${silverCylId})`} />
+        <rect x="154" y="172" width="152" height="7" rx="3" fill={`url(#${goldTrimId})`} />
+        <rect x="158" y="179" width="144" height="6" fill={`url(#${silverCylId})`} />
+        <rect x="160" y="185" width="140" height="3" fill="rgb(20 22 28 / 0.5)" />
 
-        <rect x="154" y="188" width="152" height={BAND_COUNT * BAND_HEIGHT} fill={`url(#${silverCylId})`} />
+        <rect x="160" y="188" width="140" height={BAND_COUNT * BAND_HEIGHT} fill={`url(#${silverCylId})`} />
 
         {Array.from({ length: BAND_COUNT }, (_, idx) => {
           const y = BAND_Y_START + idx * BAND_HEIGHT
@@ -218,14 +244,14 @@ export function F1Trophy({
           if (!group) {
             return (
               <g key={idx}>
-                <rect x="154" y={y} width="152" height={BAND_HEIGHT} fill="transparent" />
+                <rect x="160" y={y} width="140" height={BAND_HEIGHT} fill="transparent" />
                 <path
-                  d={`M154 ${y + BAND_HEIGHT} Q230 ${y + BAND_HEIGHT + 5} 306 ${y + BAND_HEIGHT}`}
+                  d={`M160 ${y + BAND_HEIGHT} Q230 ${y + BAND_HEIGHT + 5} 300 ${y + BAND_HEIGHT}`}
                   fill="none"
-                  stroke="rgb(20 22 28 / 0.45)"
-                  strokeWidth="1.2"
+                  stroke="rgb(20 22 28 / 0.42)"
+                  strokeWidth="1.1"
                 />
-                <line x1="182" y1={y + 19} x2="278" y2={y + 19} stroke="rgb(32 36 46 / 0.28)" strokeDasharray="3 4" strokeWidth="1" />
+                <line x1="186" y1={y + 18} x2="274" y2={y + 18} stroke="rgb(32 36 46 / 0.25)" strokeDasharray="3 4" strokeWidth="1" />
               </g>
             )
           }
@@ -247,37 +273,37 @@ export function F1Trophy({
               }}
             >
               <rect
-                x="154"
+                x="160"
                 y={y}
-                width="152"
+                width="140"
                 height={BAND_HEIGHT}
                 fill={isActive ? `url(#${goldCylId})` : 'transparent'}
                 opacity={isActive ? 0.94 : 1}
               />
               <path
-                d={`M154 ${y + BAND_HEIGHT} Q230 ${y + BAND_HEIGHT + 5} 306 ${y + BAND_HEIGHT}`}
+                d={`M160 ${y + BAND_HEIGHT} Q230 ${y + BAND_HEIGHT + 5} 300 ${y + BAND_HEIGHT}`}
                 fill="none"
-                stroke="rgb(20 22 28 / 0.55)"
-                strokeWidth="1.2"
+                stroke="rgb(20 22 28 / 0.52)"
+                strokeWidth="1.1"
               />
-              <text x="164" y={y + 14} className="trophy-band-year">
+              <text x="168" y={y + 13} className="trophy-band-year">
                 {group.season}
               </text>
               <text
-                x="238"
-                y={y + 24}
+                x="236"
+                y={y + 23}
                 textAnchor="middle"
                 className="trophy-band-sig"
                 style={{ fontSize: `${bandSignatureSize(label)}px` }}
-                transform={`rotate(${tilt} 238 ${y + 21})`}
+                transform={`rotate(${tilt} 236 ${y + 20})`}
               >
                 {label}
               </text>
               <path
-                d={`M196 ${y + 28} Q238 ${y + 25} 282 ${y + 27}`}
+                d={`M196 ${y + 27} Q236 ${y + 24} 276 ${y + 26}`}
                 fill="none"
-                stroke={isActive ? 'rgb(95 63 4 / 0.65)' : 'rgb(36 39 48 / 0.35)'}
-                strokeWidth="0.95"
+                stroke={isActive ? 'rgb(95 63 4 / 0.62)' : 'rgb(36 39 48 / 0.34)'}
+                strokeWidth="0.9"
                 strokeLinecap="round"
               />
             </g>
@@ -285,59 +311,59 @@ export function F1Trophy({
         })}
 
         <rect
-          x="154"
+          x="160"
           y="188"
-          width="152"
+          width="140"
           height={BAND_COUNT * BAND_HEIGHT}
           fill={`url(#${sheenCylId})`}
           pointerEvents="none"
         />
         <rect
-          x="154"
-          y="290"
-          width="152"
-          height="102"
+          x="160"
+          y="286"
+          width="140"
+          height="100"
           fill={`url(#${crimsonBounceId})`}
           pointerEvents="none"
         />
 
-        <rect x="150" y="392" width="160" height="7" rx="2" fill={`url(#${silverCylId})`} />
-        <rect x="144" y="399" width="172" height="9" rx="3" fill={`url(#${goldTrimId})`} />
+        <rect x="156" y="386" width="148" height="7" rx="2" fill={`url(#${silverCylId})`} />
+        <rect x="150" y="393" width="160" height="8" rx="3" fill={`url(#${goldTrimId})`} />
 
-        <path d="M138 408 L322 408 L338 424 L122 424 Z" fill={`url(#${plinthGradId})`} stroke="rgb(245 197 66 / 0.42)" strokeWidth="1" />
-        <rect x="114" y="424" width="232" height="12" rx="3" fill={`url(#${plinthGradId})`} stroke="rgb(255 255 255 / 0.12)" strokeWidth="1" />
+        <path d="M144 401 L316 401 L332 418 L128 418 Z" fill={`url(#${plinthGradId})`} stroke="rgb(245 197 66 / 0.42)" strokeWidth="1" />
+        <rect x="120" y="418" width="220" height="12" rx="3" fill={`url(#${plinthGradId})`} stroke="rgb(255 255 255 / 0.12)" strokeWidth="1" />
 
-        <path d="M100 436 L360 436 L374 544 L86 544 Z" fill={`url(#${plinthGradId})`} stroke="rgb(255 255 255 / 0.14)" strokeWidth="1" />
+        <path d="M106 430 L354 430 L368 540 L92 540 Z" fill={`url(#${plinthGradId})`} stroke="rgb(255 255 255 / 0.14)" strokeWidth="1" />
 
-        <rect x="114" y="448" width="232" height="84" rx="6" fill="#08090d" stroke={`url(#${goldTrimId})`} strokeWidth="2" />
-        <rect x="118" y="452" width="224" height="2.5" rx="1" fill="#ed1b24" />
+        <rect x="120" y="442" width="220" height="84" rx="6" fill="#08090d" stroke={`url(#${goldTrimId})`} strokeWidth="1.8" />
+        <rect x="124" y="446" width="212" height="2.2" rx="1" fill="#ed1b24" />
 
-        <text x="230" y="469" textAnchor="middle" className="trophy-plinth-kicker">
+        <text x="230" y="463" textAnchor="middle" className="trophy-plinth-kicker">
           REDLINE WORLD CHAMPION
         </text>
         <text
           x="230"
-          y="501"
+          y="495"
           textAnchor="middle"
           className="trophy-plinth-sig"
           style={{ fontSize: `${plinthSignatureSize(plinthSigText)}px` }}
-          transform="rotate(-2 230 498)"
+          transform="rotate(-2 230 492)"
         >
           {plinthSigText}
         </text>
         <path
-          d="M168 507 Q230 501 292 506"
+          d="M170 501 Q230 495 290 500"
           fill="none"
-          stroke="rgb(245 197 66 / 0.62)"
-          strokeWidth="1.2"
+          stroke="rgb(245 197 66 / 0.6)"
+          strokeWidth="1.1"
           strokeLinecap="round"
         />
-        <text x="230" y="523" textAnchor="middle" className="trophy-plinth-meta">
+        <text x="230" y="517" textAnchor="middle" className="trophy-plinth-meta">
           {plinthMetaText}
         </text>
 
-        <rect x="74" y="544" width="312" height="14" rx="4" fill={`url(#${plinthGradId})`} stroke="rgb(245 197 66 / 0.48)" strokeWidth="1.2" />
-        <rect x="66" y="558" width="328" height="6" rx="3" fill="#06070a" stroke="rgb(237 27 36 / 0.35)" strokeWidth="0.8" />
+        <rect x="80" y="540" width="300" height="13" rx="4" fill={`url(#${plinthGradId})`} stroke="rgb(245 197 66 / 0.45)" strokeWidth="1.1" />
+        <rect x="72" y="553" width="316" height="5" rx="2.5" fill="#06070a" stroke="rgb(237 27 36 / 0.32)" strokeWidth="0.8" />
       </svg>
     </div>
   )
