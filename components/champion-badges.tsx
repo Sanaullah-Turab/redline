@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Trophy } from 'lucide-react'
+import { ArrowRight, Trophy } from 'lucide-react'
 import type { ChampionshipStatus } from '@/lib/stats'
 
 export function ReigningPlate({ season }: { season: number }) {
@@ -15,6 +15,18 @@ export function ChampionTag({ season }: { season: number }) {
     <span className="champ-tag" title={`${season} champion`}>
       <Trophy aria-hidden="true" />
       <span className="champ-tag__label">Champion</span>
+    </span>
+  )
+}
+
+export function TitleCountBadge({ count, seasons = [] }: { count: number; seasons?: number[] }) {
+  if (count <= 0) return null
+  const years = seasons.length ? ` (${seasons.join(', ')})` : ''
+  const label = `${count} ${count === 1 ? 'championship title' : 'championship titles'}${years}`
+  return (
+    <span className="title-badge" title={label} aria-label={label}>
+      <Trophy aria-hidden="true" />
+      <span>{count}x</span>
     </span>
   )
 }
@@ -45,6 +57,9 @@ export function ChampionBanner({ status }: { status: ChampionshipStatus }) {
           {shared ? ' · title shared on equal points' : ' · season complete'}
         </small>
       </div>
+      <Link href="/trophy" className="button-secondary champion-banner__link">
+        Trophy <ArrowRight aria-hidden="true" />
+      </Link>
     </section>
   )
 }
