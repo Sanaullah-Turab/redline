@@ -69,7 +69,7 @@ export function AuthForm({ mode, next = '/', canReset = false, notice }: Props) 
   return (
     <AuthShell>
       <div className="flex flex-col gap-2">
-        <p className="eyebrow">2026 PREDICTION CHAMPIONSHIP</p>
+        <p className="eyebrow">PREDICTION CHAMPIONSHIP</p>
         <h1 className="text-balance font-mono text-4xl font-black uppercase italic">
           {signUp ? 'Join the grid' : 'Back on track'}
         </h1>
