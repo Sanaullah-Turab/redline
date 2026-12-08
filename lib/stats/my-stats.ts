@@ -87,6 +87,8 @@ export type MyStatsData = {
   rank: number
   totalPlayers: number
   totalPoints: number
+  titles: number
+  titleSeasons: number[]
   gapLabel: string
   accuracy: number
   correctPicks: number
@@ -355,6 +357,8 @@ export async function getMyStats(userId: string): Promise<MyStatsData | null> {
     rank: me.rank,
     totalPlayers: ranked.length,
     totalPoints: me.points,
+    titles: me.titles,
+    titleSeasons: me.titleSeasons,
     gapLabel,
     accuracy: me.accuracy,
     correctPicks: me.points,
