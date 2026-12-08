@@ -1,6 +1,6 @@
 import { areDriversEquivalent, normalizeDriverId } from '@/lib/driver-mapping'
 import { getDriverCatalog } from '@/lib/drivers/round-drivers'
-import { formatRaceWeekend, getSchedule, isSprint, SEASON, sessionLabel, type Driver, type SessionType } from '@/lib/f1'
+import { formatRaceWeekend, getSchedule, isSprint, getActiveSeason, sessionLabel, type Driver, type SessionType } from '@/lib/f1'
 import { getSeasonEventResults, getSeasonPredictions } from './my-stats'
 
 const SESSION_SORT: Record<string, number> = {
@@ -70,11 +70,12 @@ function describeDriver(id: string, catalog: Map<string, Driver>) {
 }
 
 export async function getUserWeekendPicks(userId: string, options?: { scoredOnly?: boolean }): Promise<WeekendPicksGroup[]> {
+  const season = await getActiveSeason()
   const [allPreds, allResults, schedule, catalog] = await Promise.all([
     getSeasonPredictions(),
     getSeasonEventResults(),
-    getSchedule(SEASON),
-    getDriverCatalog(SEASON),
+    getSchedule(season),
+    getDriverCatalog(season),
   ])
   const userPreds = allPreds
     .filter((row) => row.userId === userId && (!options?.scoredOnly || row.scored))
