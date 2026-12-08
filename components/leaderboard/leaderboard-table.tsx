@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Trophy } from 'lucide-react'
-import { ChampionTag, ReigningPlate } from '@/components/champion-badges'
+import { ChampionTag, ReigningPlate, TitleCountBadge } from '@/components/champion-badges'
 import type { ChampionshipStatus, RankedStanding } from '@/lib/stats'
 
 function formatGap(row: RankedStanding): string {
@@ -36,6 +36,7 @@ export function LeaderboardTable({
       <div className="lb-grid lb-head" aria-hidden="true">
         <span>POS</span>
         <span>PLAYER</span>
+        <span className="lb-num lb-titles">TITLES</span>
         <span className="lb-num">POINTS</span>
         <span className="lb-num">GAP</span>
         <span className="lb-num">ACCURACY</span>
@@ -46,7 +47,8 @@ export function LeaderboardTable({
           const isChampion = championIds.has(row.id)
           const isReigning = !isChampion && reigningIds.has(row.id) && Boolean(championship.reigning)
           const isMe = row.id === meId
-          const hasTags = isChampion || isReigning || isMe
+          const hasTitles = row.titles > 0
+          const hasTags = isChampion || isReigning || isMe || hasTitles
           return (
             <li key={row.id}>
               <Link
@@ -73,12 +75,24 @@ export function LeaderboardTable({
                             YOU
                           </span>
                         )}
+                        {hasTitles && (
+                          <span className="lb-titles-mobile">
+                            <TitleCountBadge count={row.titles} seasons={row.titleSeasons} />
+                          </span>
+                        )}
                       </span>
                     )}
                   </span>
                   <small className="lb-sessions">
                     {row.scored} scored {row.scored === 1 ? 'session' : 'sessions'}
                   </small>
+                </span>
+                <span
+                  className="lb-num lb-metric lb-titles"
+                  data-has-titles={hasTitles}
+                  title={row.titleSeasons.length ? `Titles won: ${row.titleSeasons.join(', ')}` : 'No titles yet'}
+                >
+                  {row.titles}
                 </span>
                 <span className="lb-num lb-metric lb-points">{row.points}</span>
                 <span className="lb-num lb-metric lb-gap">{formatGap(row)}</span>

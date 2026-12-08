@@ -22,6 +22,12 @@ export function MyStatsTiles({ stats }: { stats: MyStatsData }) {
         value={stats.raceAccuracy.sessions ? `${stats.raceAccuracy.percentage}%` : '-'}
         hint={stats.raceAccuracy.sessions ? stats.raceAccuracy.avgLabel : 'Not enough data yet'}
       />
+      <StatCard
+        index={8}
+        label="Titles"
+        value={stats.titles}
+        hint={stats.titleSeasons.length ? stats.titleSeasons.join(', ') : 'No titles won yet'}
+      />
     </div>
   )
 }

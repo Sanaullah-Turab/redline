@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { History } from 'lucide-react'
 import { BarChart } from '@/components/bar-chart'
-import { ChampionTag, ReigningPlate } from '@/components/champion-badges'
+import { ChampionTag, ReigningPlate, TitleCountBadge } from '@/components/champion-badges'
 import { WeekendPicksExplorer } from '@/components/picks/weekend-picks-explorer'
 import { SiteHeader } from '@/components/site-header'
 import { StatCard } from '@/components/stat-card'
@@ -50,6 +50,7 @@ export default async function Page({ params }: Props) {
                 ) : (
                   isReigning && championship.reigning && <ReigningPlate season={championship.reigning.season} />
                 )}
+                {profile.titles > 0 && <TitleCountBadge count={profile.titles} seasons={profile.titleSeasons} />}
               </div>
             </div>
           </div>
@@ -62,6 +63,12 @@ export default async function Page({ params }: Props) {
             <StatCard index={2} label="Avg per session" value={profile.average} hint={`${profile.scored} scored`} />
             <StatCard index={3} label="Best session" value={profile.best} hint="highest single score" />
             <StatCard index={4} label="Entries" value={profile.picks} hint="predictions saved" />
+            <StatCard
+              index={5}
+              label="Titles"
+              value={profile.titles}
+              hint={profile.titleSeasons.length ? profile.titleSeasons.join(', ') : 'no titles yet'}
+            />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[1.4fr_.6fr]">

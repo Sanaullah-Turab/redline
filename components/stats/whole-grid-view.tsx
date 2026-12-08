@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { BarChart3 } from 'lucide-react'
+import { ArrowRight, BarChart3 } from 'lucide-react'
 import { BarChart } from '@/components/bar-chart'
 import { ChampionBanner } from '@/components/champion-badges'
 import { StatCard } from '@/components/stat-card'
 import type { ChampionshipStatus, TrajectoryData } from '@/lib/stats'
+import type { PlayerTitleHolder } from '@/lib/titles'
 import { ChampionshipTrajectory } from './championship-trajectory'
 
 export type WholeGridData = {
@@ -17,6 +18,7 @@ export type WholeGridData = {
   rounds: { round: number; points: number }[]
   sharpest: { id: string; name: string; accuracy: number }[]
   bestSingle: { id: string; name: string; best: number }[]
+  titleHolders?: PlayerTitleHolder[]
 }
 
 export function WholeGridView({
@@ -54,6 +56,37 @@ export function WholeGridView({
       <div className="grid gap-4 md:grid-cols-2">
         <Ranking title="Sharpest predictors" rows={data.sharpest.map((r) => ({ id: r.id, name: r.name, value: `${r.accuracy}%` }))} />
         <Ranking title="Best single sessions" rows={data.bestSingle.map((r) => ({ id: r.id, name: r.name, value: `${r.best} pts` }))} />
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <h2>Championship titles</h2>
+          <Link href="/titles" className="button-secondary">
+            View titles <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
+        {data.titleHolders && data.titleHolders.length ? (
+          <ol className="flex flex-col">
+            {data.titleHolders.map((holder, index) => (
+              <li key={holder.userId}>
+                <Link href={`/profile/${holder.userId}`} className="history-row">
+                  <span className="rank">{index + 1}</span>
+                  <b>
+                    {holder.userName}{' '}
+                    <small className="ml-2 text-xs font-normal text-muted-foreground">
+                      {holder.seasons.join(', ')}
+                    </small>
+                  </b>
+                  <span className="pts">
+                    {holder.count} {holder.count === 1 ? 'title' : 'titles'}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="text-muted-foreground">No championship titles awarded yet.</p>
+        )}
       </div>
     </div>
   )

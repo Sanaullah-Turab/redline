@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Barlow_Condensed, Geist } from 'next/font/google'
+import { Barlow_Condensed, Geist, Great_Vibes } from 'next/font/google'
 import { SmoothScroll } from '@/components/smooth-scroll'
 import { StartLightsIntro } from '@/components/start-lights-intro'
 import './globals.css'
@@ -10,6 +10,7 @@ import './styles/home.css'
 import './styles/stats.css'
 import './styles/trajectory.css'
 import './styles/champions.css'
+import './styles/trophy.css'
 import './styles/leaderboard.css'
 import './styles/prediction.css'
 import './styles/picks.css'
@@ -22,6 +23,11 @@ const display = Barlow_Condensed({
   subsets: ['latin'],
   variable: '--font-display',
   weight: ['600', '700', '800', '900'],
+})
+const signature = Great_Vibes({
+  subsets: ['latin'],
+  variable: '--font-signature',
+  weight: '400',
 })
 
 export const metadata: Metadata = {
@@ -48,7 +54,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="bg-background">
-      <body className={`${body.variable} ${display.variable} font-sans antialiased`}>
+      <body className={`${body.variable} ${display.variable} ${signature.variable} font-sans antialiased`}>
         <SmoothScroll />
         <StartLightsIntro />
         {children}

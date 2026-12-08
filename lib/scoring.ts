@@ -3,6 +3,7 @@ import { eventResults, predictions } from '@/lib/db/schema'
 import { areDriversEquivalent, normalizeDriverId } from '@/lib/driver-mapping'
 import { getOfficialResults, getSchedule, sessionStart, type Race, type SessionType } from '@/lib/f1'
 import { refreshRoundPodium } from '@/lib/podiums'
+import { refreshSeasonTitles } from '@/lib/titles'
 import { and, eq } from 'drizzle-orm'
 
 export const SCORABLE: SessionType[] = ['qualifying', 'race', 'sprint', 'sprint-qualifying']
@@ -65,5 +66,6 @@ export async function scoreRound(season: number, round: number, type: SessionTyp
     }
   })
   await refreshRoundPodium(season, round)
+  await refreshSeasonTitles(season)
   return { status: 'scored', scored: scoredCount, message: 'Scoring complete' }
 }
