@@ -19,6 +19,8 @@ export type Profile = {
   best: number
   average: number
   accuracy: number
+  titles: number
+  titleSeasons: number[]
   rounds: RoundPoints[]
   sessions: SessionBreakdown[]
   history: { round: number; sessionType: string; points: number; scored: boolean; positions: string[] }[]
@@ -62,6 +64,8 @@ export async function getProfile(id: string, options?: { scoredOnly?: boolean })
     best: scoredRows.reduce((max, row) => Math.max(max, row.points), 0),
     average: scoredRows.length ? Math.round((points / scoredRows.length) * 10) / 10 : 0,
     accuracy: accuracy(points, scoredRows.length),
+    titles: myRanked?.titles ?? 0,
+    titleSeasons: myRanked?.titleSeasons ?? [],
     rounds: [...byRound].map(([round, pts]) => ({ round, points: pts })).sort((a, b) => a.round - b.round),
     sessions: [...bySession.values()],
     history: historyRows.map(({ round, sessionType, points: pts, scored, positions }) => ({ round, sessionType, points: pts, scored, positions })),
