@@ -9,14 +9,16 @@ import { predictions } from '@/lib/db/schema'
 import { formatRaceWeekend, getSchedule, getActiveSeason, isSprint, nextSession, sessionLabel, sessionStart } from '@/lib/f1'
 import { weekendOpensAt, weekendStatus } from '@/lib/round-state'
 import { getSession } from '@/lib/session'
+import { getChampionship } from '@/lib/stats'
 
 export const dynamic = 'force-dynamic'
 
 export default async function Home() {
   const season = await getActiveSeason()
-  const [schedule, session, userStats] = await Promise.all([
+  const [schedule, session, championship, userStats] = await Promise.all([
     getSchedule(season),
     getSession(),
+    getChampionship(),
     getSession().then(async (sess) => {
       if (!sess?.user) return null
       const [row] = await db
@@ -138,6 +140,27 @@ export default async function Home() {
             </article>
           )}
 
+          {!upcoming && schedule.length > 0 && (
+            <article className="next-race">
+              <div className="race-kicker">
+                <span>SEASON COMPLETE</span>
+                <span>{season}</span>
+              </div>
+              <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-[1fr_auto] md:items-end md:p-10">
+                <div className="min-w-0">
+                  <p className="eyebrow">{championship.champions.length ? `${season} CHAMPION` : 'FINAL STANDINGS'}</p>
+                  <h2 className="mt-2 wrap-anywhere font-mono text-4xl font-black uppercase italic md:text-6xl">
+                    {championship.champions.length ? championship.champions.map((champion) => champion.name).join(' & ') : 'That is a wrap'}
+                  </h2>
+                  <p className="mt-4 text-white/90">The {season + 1} calendar appears here automatically once it is published.</p>
+                </div>
+                <Link href="/leaderboard" className="button-primary">
+                  Final standings <ArrowRight />
+                </Link>
+              </div>
+            </article>
+          )}
+
           <div className="section-heading">
             <div>
               <p className="eyebrow">RACE CALENDAR</p>
@@ -146,7 +169,12 @@ export default async function Home() {
             <Link href="/calendar" className="button-secondary">Full calendar <ArrowRight /></Link>
           </div>
 
-          {schedule.length ? (
+          {schedule.length && !preview.length ? (
+            <div className="empty-grid">
+              <Flag />
+              <p>No races left in {season}. The {season + 1} calendar will appear here automatically once it is published.</p>
+            </div>
+          ) : schedule.length ? (
             <div className="f1-calendar-grid">
               {preview.map((race, index) => (
                 <CalendarCard
