@@ -4,6 +4,7 @@ import type { WholeGridData } from '@/components/stats/whole-grid-view'
 import { getSchedule, isSprint, sessionStart } from '@/lib/f1'
 import { getSession } from '@/lib/session'
 import { getChampionship, getMyStats, getRoundTotals, getStandings, getTrajectory, getUserWeekendPicks } from '@/lib/stats'
+import { getTitleLeaderboard } from '@/lib/titles'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Stats' }
@@ -12,12 +13,13 @@ export default async function Page() {
   const session = await getSession()
   const userId = session?.user?.id
 
-  const [standings, rounds, schedule, trajectory, championship, myStats, weekendPicks] = await Promise.all([
+  const [standings, rounds, schedule, trajectory, championship, titleHolders, myStats, weekendPicks] = await Promise.all([
     getStandings(),
     getRoundTotals(),
     getSchedule(),
     getTrajectory(),
     getChampionship(),
+    getTitleLeaderboard(),
     userId ? getMyStats(userId) : Promise.resolve(null),
     userId ? getUserWeekendPicks(userId) : Promise.resolve([]),
   ])
@@ -50,6 +52,7 @@ export default async function Page() {
     rounds: rounds.map((r) => ({ round: r.round, points: r.points })),
     sharpest,
     bestSingle,
+    titleHolders,
   }
 
   return (
