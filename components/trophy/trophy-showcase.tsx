@@ -43,11 +43,14 @@ export function TrophyShowcase({
           <div className="trophy-spotlights" aria-hidden="true">
             <span className="trophy-spot-beam trophy-spot-beam--left" />
             <span className="trophy-spot-beam trophy-spot-beam--right" />
+            <span className="trophy-spot-core-beam trophy-spot-core-beam--left" />
+            <span className="trophy-spot-core-beam trophy-spot-core-beam--right" />
             <span className="trophy-spot-core" />
           </div>
           <div className="trophy-red-table" aria-hidden="true">
             <div className="trophy-red-skirt" />
             <div className="trophy-red-top" />
+            <span className="trophy-table-hotspot" />
             <span className="trophy-cast-shadow trophy-cast-shadow--left" />
             <span className="trophy-cast-shadow trophy-cast-shadow--right" />
           </div>
