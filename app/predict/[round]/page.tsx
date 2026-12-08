@@ -7,13 +7,12 @@ import { getDriverCatalog, getRoundDrivers } from '@/lib/drivers/round-drivers'
 import { syncRoundDrivers } from '@/lib/drivers/sync'
 import { formatRaceWeekend, getActiveSeason, getSchedule, isSprint, sessionStart, type SessionType } from '@/lib/f1'
 import { getShortcut } from '@/lib/reference'
+import { weekendOpensAt } from '@/lib/round-state'
 import { and, eq } from 'drizzle-orm'
 import { CalendarDays, MapPin, Zap } from 'lucide-react'
 import { notFound, redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
-
-const WEEKEND_LEAD_MS = 3 * 24 * 60 * 60 * 1000
 
 export default async function Page({ params }: { params: Promise<{ round: string }> }) {
   const { round: raw } = await params
@@ -32,7 +31,7 @@ export default async function Page({ params }: { params: Promise<{ round: string
 
   const isSprintWeekend = isSprint(event)
   const now = new Date()
-  const weekendOpen = now.getTime() >= new Date(`${event.date}T00:00:00Z`).getTime() - WEEKEND_LEAD_MS
+  const weekendOpen = now >= weekendOpensAt(event)
 
   const [practice3, grid] = await Promise.all([
     getShortcut(season, event, 'practice-3', now),
