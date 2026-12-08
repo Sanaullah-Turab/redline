@@ -6,14 +6,15 @@ import { Countdown } from '@/components/countdown'
 import { SiteHeader } from '@/components/site-header'
 import { db } from '@/lib/db'
 import { predictions } from '@/lib/db/schema'
-import { formatRaceWeekend, getSchedule, isSprint, nextSession, SEASON, sessionLabel, sessionStart } from '@/lib/f1'
+import { formatRaceWeekend, getSchedule, getActiveSeason, isSprint, nextSession, sessionLabel, sessionStart } from '@/lib/f1'
 import { getSession } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
 
 export default async function Home() {
+  const season = await getActiveSeason()
   const [schedule, session, userStats] = await Promise.all([
-    getSchedule(),
+    getSchedule(season),
     getSession(),
     getSession().then(async (sess) => {
       if (!sess?.user) return null
@@ -23,7 +24,7 @@ export default async function Home() {
           picks: sql<number>`count(*)::int`,
         })
         .from(predictions)
-        .where(and(eq(predictions.userId, sess.user.id), eq(predictions.season, SEASON)))
+        .where(and(eq(predictions.userId, sess.user.id), eq(predictions.season, season)))
       return row ?? null
     }),
   ])
@@ -47,7 +48,7 @@ export default async function Home() {
           <div className="racing-stripes" aria-hidden="true"><span /><span /><span /></div>
           <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 lg:grid-cols-[1.2fr_.8fr] lg:px-8 lg:py-20">
             <div className="flex flex-col items-start gap-6">
-              <p className="eyebrow">THE {SEASON} PREDICTION CHAMPIONSHIP</p>
+              <p className="eyebrow">THE {season} PREDICTION CHAMPIONSHIP</p>
               <h1 className="text-balance font-mono text-6xl font-black uppercase italic leading-none md:text-8xl">
                 Call the grid.<br />
                 <span className="text-primary">Own the season.</span>
@@ -151,7 +152,7 @@ export default async function Home() {
                   race={{
                     round: race.round,
                     name: race.name,
-                    officialName: race.officialName ?? `FORMULA 1 ${race.name.toUpperCase()} ${SEASON}`,
+                    officialName: race.officialName ?? `FORMULA 1 ${race.name.toUpperCase()} ${season}`,
                     country: race.country,
                     circuit: race.circuit,
                     date: race.date,
@@ -166,7 +167,7 @@ export default async function Home() {
           ) : (
             <div className="empty-grid">
               <Flag />
-              <p>The official {SEASON} schedule is not available from Jolpica yet. Redline will populate it automatically when published.</p>
+              <p>The official {season} schedule is not available from Jolpica yet. Redline will populate it automatically when published.</p>
             </div>
           )}
         </section>
